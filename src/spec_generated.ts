@@ -733,6 +733,60 @@ export interface components {
     } & {
       [key: string]: unknown;
     };
+    /**
+     * BuyerCompleteRequest
+     * @description Request payload to complete a Buyer.
+     */
+    BuyerCompleteRequest: {
+      /** @description First name of the buyer. */
+      first_name?: string;
+      /** @description Last name of the buyer. */
+      last_name?: string;
+      /** @description Email of the buyer. */
+      email?: string;
+      /** @description E.164 standard. */
+      phone_number?: string;
+      /** @description Per-purpose consent decisions and business-advertised consent options. */
+      consent?: components["schemas"]["ConsentCompleteRequest"];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * BuyerCreateRequest
+     * @description Request payload to create a new Buyer.
+     */
+    BuyerCreateRequest: {
+      /** @description First name of the buyer. */
+      first_name?: string;
+      /** @description Last name of the buyer. */
+      last_name?: string;
+      /** @description Email of the buyer. */
+      email?: string;
+      /** @description E.164 standard. */
+      phone_number?: string;
+      /** @description Per-purpose consent decisions and business-advertised consent options. */
+      consent?: components["schemas"]["ConsentCreateRequest"];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * BuyerUpdateRequest
+     * @description Request payload to update an existing Buyer.
+     */
+    BuyerUpdateRequest: {
+      /** @description First name of the buyer. */
+      first_name?: string;
+      /** @description Last name of the buyer. */
+      last_name?: string;
+      /** @description Email of the buyer. */
+      email?: string;
+      /** @description E.164 standard. */
+      phone_number?: string;
+      /** @description Per-purpose consent decisions and business-advertised consent options. */
+      consent?: components["schemas"]["ConsentUpdateRequest"];
+    } & {
+      [key: string]: unknown;
+    };
     /** CapabilityBase */
     CapabilityBase: {
       /** @description Entity version in YYYY-MM-DD format. */
@@ -1002,7 +1056,7 @@ export interface components {
       signals?: components["schemas"]["Signals"];
       attribution?: components["schemas"]["Attribution"];
       /** @description Buyer with consent tracking. */
-      buyer?: components["schemas"]["Buyer"];
+      buyer?: components["schemas"]["BuyerCreateRequest"];
       discounts?: components["schemas"]["DiscountsObjectCreateRequest"];
     } & {
       [key: string]: unknown;
@@ -1019,7 +1073,7 @@ export interface components {
       signals?: components["schemas"]["Signals"];
       attribution?: components["schemas"]["Attribution"];
       /** @description Buyer with consent tracking. */
-      buyer?: components["schemas"]["Buyer"];
+      buyer?: components["schemas"]["BuyerUpdateRequest"];
       discounts?: components["schemas"]["DiscountsObjectUpdateRequest"];
     } & {
       [key: string]: unknown;
@@ -1223,7 +1277,7 @@ export interface components {
      */
     CheckoutCompleteRequest: {
       /** @description Buyer with consent tracking. */
-      buyer?: components["schemas"]["Buyer"];
+      buyer?: components["schemas"]["BuyerCompleteRequest"];
       signals?: components["schemas"]["Signals"];
       attribution?: components["schemas"]["Attribution"];
       /** @description Payment details with available and selected payment terms. */
@@ -1243,7 +1297,7 @@ export interface components {
           /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
           cart_id?: string;
           /** @description Buyer with consent tracking. */
-          buyer?: components["schemas"]["Buyer"];
+          buyer?: components["schemas"]["BuyerCreateRequest"];
           context?: components["schemas"]["Context"];
           signals?: components["schemas"]["Signals"];
           attribution?: components["schemas"]["Attribution"];
@@ -1261,7 +1315,7 @@ export interface components {
           /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
           cart_id: string;
           /** @description Buyer with consent tracking. */
-          buyer?: components["schemas"]["Buyer"];
+          buyer?: components["schemas"]["BuyerCreateRequest"];
           context?: components["schemas"]["Context"];
           signals?: components["schemas"]["Signals"];
           attribution?: components["schemas"]["Attribution"];
@@ -1286,7 +1340,7 @@ export interface components {
       /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
       line_items: components["schemas"]["LineItemUpdateRequest"][];
       /** @description Buyer with consent tracking. */
-      buyer?: components["schemas"]["Buyer"];
+      buyer?: components["schemas"]["BuyerUpdateRequest"];
       context?: components["schemas"]["Context"];
       signals?: components["schemas"]["Signals"];
       attribution?: components["schemas"]["Attribution"];
@@ -1304,6 +1358,20 @@ export interface components {
      */
     Consent: {
       [key: string]: components["schemas"]["ConsentPurpose"];
+    };
+    /**
+     * ConsentCompleteRequest
+     * @description Request payload to complete a Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+     */
+    ConsentCompleteRequest: {
+      [key: string]: components["schemas"]["ConsentPurposeCompleteRequest"];
+    };
+    /**
+     * ConsentCreateRequest
+     * @description Request payload to create a new Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+     */
+    ConsentCreateRequest: {
+      [key: string]: components["schemas"]["ConsentPurposeCreateRequest"];
     };
     /**
      * ConsentPurpose
@@ -1329,6 +1397,63 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * ConsentPurposeCompleteRequest
+     * @description Request payload to complete a ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+     */
+    ConsentPurposeCompleteRequest: {
+      /** @description Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference). */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+      /** @description Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions. */
+      segments?: {
+        [key: string]: components["schemas"]["ConsentSegmentCompleteRequest"];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ConsentPurposeCreateRequest
+     * @description Request payload to create a new ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+     */
+    ConsentPurposeCreateRequest: {
+      /** @description Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference). */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+      /** @description Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions. */
+      segments?: {
+        [key: string]: components["schemas"]["ConsentSegmentCreateRequest"];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ConsentPurposeUpdateRequest
+     * @description Request payload to update an existing ConsentPurpose. A buyer's consent decision for a purpose (e.g., marketing, analytics). Carries the current binary state, its source (business default or platform-captured buyer decision), human-readable context, and optional refinements scoping the decision to specific channels, vendors, or programs.
+     */
+    ConsentPurposeUpdateRequest: {
+      /** @description Whether consent has been granted for this purpose. The `source` field identifies who asserted this state (business default or platform-captured buyer preference). */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+      /** @description Optional refinements scoping this purpose to specific channels, vendors, or programs. Keys are reverse-DNS identifiers. UCP currently defines two well-known segment identifiers under `dev.ucp.consent.marketing`: `dev.ucp.consent.marketing.email`, `dev.ucp.consent.marketing.sms`. Other segments follow vendor or merchant reverse-DNS conventions. */
+      segments?: {
+        [key: string]: components["schemas"]["ConsentSegmentUpdateRequest"];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * ConsentSegment
      * @description A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
      */
@@ -1346,6 +1471,58 @@ export interface components {
       links?: components["schemas"]["Link"][];
     } & {
       [key: string]: unknown;
+    };
+    /**
+     * ConsentSegmentCompleteRequest
+     * @description Request payload to complete a ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+     */
+    ConsentSegmentCompleteRequest: {
+      /** @description Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope. */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ConsentSegmentCreateRequest
+     * @description Request payload to create a new ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+     */
+    ConsentSegmentCreateRequest: {
+      /** @description Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope. */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ConsentSegmentUpdateRequest
+     * @description Request payload to update an existing ConsentSegment. A buyer's consent decision for a specific refinement of a parent purpose (e.g., email marketing under the marketing purpose). Overrides the parent's `granted` value for this scope. Segments do not nest further.
+     */
+    ConsentSegmentUpdateRequest: {
+      /** @description Whether consent has been granted for this segment. Overrides the parent purpose's `granted` value for this specific scope. */
+      granted: boolean;
+      /**
+       * @description Identifies the party that asserted the current `granted` value for this segment. `business` means the value reflects the business's default policy; `platform` means the value reflects an explicit buyer decision captured by the platform.
+       * @enum {string}
+       */
+      source: "business" | "platform";
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ConsentUpdateRequest
+     * @description Request payload to update an existing Consent. Per-purpose consent. Keys are reverse-DNS purpose identifiers. UCP defines four well-known purposes: `dev.ucp.consent.marketing`, `dev.ucp.consent.analytics`, `dev.ucp.consent.preferences`, `dev.ucp.consent.sale_or_sharing`. Vendors and merchants may define additional purposes under their own reverse-DNS namespace.
+     */
+    ConsentUpdateRequest: {
+      [key: string]: components["schemas"]["ConsentPurposeUpdateRequest"];
     };
     /**
      * ConstraintExpression
@@ -6540,6 +6717,10 @@ export type BusinessFulfillmentConfig =
 export type BusinessSplitPaymentsConfig =
   components["schemas"]["BusinessSplitPaymentsConfig"];
 export type Buyer = components["schemas"]["Buyer"];
+export type BuyerCompleteRequest =
+  components["schemas"]["BuyerCompleteRequest"];
+export type BuyerCreateRequest = components["schemas"]["BuyerCreateRequest"];
+export type BuyerUpdateRequest = components["schemas"]["BuyerUpdateRequest"];
 export type CapabilityBase = components["schemas"]["CapabilityBase"];
 export type CapabilityBusinessSchema =
   components["schemas"]["CapabilityBusinessSchema"];
@@ -6578,8 +6759,26 @@ export type CheckoutMandate = components["schemas"]["CheckoutMandate"];
 export type CheckoutUpdateRequest =
   components["schemas"]["CheckoutUpdateRequest"];
 export type Consent = components["schemas"]["Consent"];
+export type ConsentCompleteRequest =
+  components["schemas"]["ConsentCompleteRequest"];
+export type ConsentCreateRequest =
+  components["schemas"]["ConsentCreateRequest"];
 export type ConsentPurpose = components["schemas"]["ConsentPurpose"];
+export type ConsentPurposeCompleteRequest =
+  components["schemas"]["ConsentPurposeCompleteRequest"];
+export type ConsentPurposeCreateRequest =
+  components["schemas"]["ConsentPurposeCreateRequest"];
+export type ConsentPurposeUpdateRequest =
+  components["schemas"]["ConsentPurposeUpdateRequest"];
 export type ConsentSegment = components["schemas"]["ConsentSegment"];
+export type ConsentSegmentCompleteRequest =
+  components["schemas"]["ConsentSegmentCompleteRequest"];
+export type ConsentSegmentCreateRequest =
+  components["schemas"]["ConsentSegmentCreateRequest"];
+export type ConsentSegmentUpdateRequest =
+  components["schemas"]["ConsentSegmentUpdateRequest"];
+export type ConsentUpdateRequest =
+  components["schemas"]["ConsentUpdateRequest"];
 export type ConstraintExpression =
   components["schemas"]["ConstraintExpression"];
 export type ConstraintTarget = components["schemas"]["ConstraintTarget"];
