@@ -21,11 +21,15 @@ import type {
   ErrorResponse,
   FulfillmentDestination,
   FulfillmentMethod,
+  FulfillmentMethodCreateRequest,
   Media,
+  MediaImage,
   Order,
   PaymentInstrument,
+  PickupMethodCreateRequest,
   ProfileBusinessSchema,
   RequestConstraints,
+  ShippingMethodCreateRequest,
   ValueConstraint,
   components,
   operations,
@@ -144,6 +148,29 @@ export const customMedia: Media = {
   url: "https://cdn.example/item.holo",
   frame_rate: 60,
 };
+
+export const shippingCreate: ShippingMethodCreateRequest = {
+  type: "shipping",
+  destinations: [{ street_address: "1 Main St", address_country: "US" }],
+};
+
+export const pickupCreate: PickupMethodCreateRequest = { type: "pickup" };
+
+export const createMethods: FulfillmentMethodCreateRequest[] = [
+  shippingCreate,
+  pickupCreate,
+];
+
+export const image: MediaImage = {
+  type: "image",
+  url: "https://cdn.example/a.png",
+};
+
+// @ts-expect-error MediaImage requires `url`
+export const imageNoUrl: MediaImage = { type: "image" };
+
+// @ts-expect-error Checkout["ucp"] requires `payment_handlers`
+export const missingHandlers: Checkout["ucp"] = { version: "2026-08-25" };
 
 // @ts-expect-error FulfillmentDestination requires string discriminator `type`
 export const missingDestType: FulfillmentDestination = { id: "dst_1" };

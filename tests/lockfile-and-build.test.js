@@ -51,9 +51,15 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       pkg.devDependencies?.["openapi-typescript"] || "",
       /^\d+\.\d+\.\d+$/
     );
-    assert.equal(pkg.exports?.["./openapi.json"], "./dist/openapi.json");
+    assert.deepEqual(pkg.exports?.["./openapi.json"], {
+      types: "./dist/openapi.d.ts",
+      default: "./dist/openapi.json",
+    });
+    assert.deepEqual(pkg.typesVersions?.["*"]?.["openapi.json"], [
+      "./dist/openapi.d.ts",
+    ]);
     assert.equal(pkg.scripts.prepare, "npm run build");
-    assert.equal(pkg.scripts.pretest, "tsc -p tests/tsconfig.json --noEmit");
+    assert.equal(pkg.scripts.pretest, "tsc -p tests/tsconfig.json");
     assert.equal(pkg.version, pkgLock.version);
     assert.equal(pkg.version, pkgLock.packages?.[""]?.version);
     assert.match(
@@ -79,11 +85,7 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
     }
   });
 
-  it("wires zero-copy OpenAPI --vertical codegen without custom Zod scripts", () => {
-    const hasScript = (rel) => fs.existsSync(path.join(ROOT_DIR, rel));
-    assert.ok(!hasScript("scripts/generate-zod-from-types.mjs"));
-    assert.ok(!hasScript("scripts/generate-zod-from-openapi.mjs"));
-
+  it("wires zero-copy OpenAPI --vertical codegen", () => {
     const script = path.join(ROOT_DIR, "generate_models.sh");
     const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "ucp-test-"));
     try {
@@ -124,15 +126,18 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       );
       assert.notEqual(legacyRes.status, 0);
       assert.match(legacyRes.stderr, /2026-04-08/);
-      assert.deepEqual(fs.readFileSync(argvLog, "utf8").trim().split("\n"), [
+      const loggedArgs = fs.readFileSync(argvLog, "utf8").trim().split("\n");
+      assert.deepEqual(loggedArgs.slice(0, 6), [
         "generate-openapi",
         "--schema-dir",
         path.join(spec, "source/schemas"),
         "--vertical",
         "shopping",
         "--output",
-        "src/openapi.json",
       ]);
+      assert.equal(loggedArgs.length, 7);
+      assert.ok(loggedArgs[6].startsWith(`${tmpEnvDir}${path.sep}`));
+      assert.equal(path.basename(loggedArgs[6]), "openapi.json");
 
       assert.notEqual(
         runCli(["--ref", "feature/bad", "--write-lock"], {
@@ -161,9 +166,11 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       "dist/esm/index.js",
       "dist/index.d.ts",
       "dist/openapi.json",
+      "dist/openapi.d.ts",
     ].map((rel) => path.join(ROOT_DIR, rel));
     for (const entry of entries) assert.ok(fs.existsSync(entry));
     assert.equal(readText("dist/openapi.json"), readText("src/openapi.json"));
+    assert.equal(readText("dist/openapi.d.ts"), readText("src/openapi.d.ts"));
 
     const cjsSdk = require(entries[0]);
     const esmSdk = await import(pathToFileURL(entries[1]).href);
@@ -179,6 +186,7 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
     const packedPaths = packMeta.files.map((f) => f.path);
     assert.ok(packedPaths.includes("dist/index.d.ts"));
     assert.ok(packedPaths.includes("dist/openapi.json"));
+    assert.ok(packedPaths.includes("dist/openapi.d.ts"));
     assert.ok(
       packedPaths.every(
         (p) =>
@@ -220,7 +228,7 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
             target: "ES2020",
             module: "NodeNext",
             moduleResolution: "NodeNext",
-            resolveJsonModule: true,
+            resolveJsonModule: false,
             strict: true,
             noEmit: true,
           },

@@ -96,7 +96,7 @@ function renderCheckout(checkout: Checkout | CreateCheckoutResp) {
 
 To enforce normative UCP message constraints (capability profile composition, directional `ucp_request` and `ucp_response` visibility, `dependentRequired`, `if`/`then`, `uniqueItems`, `contains`, `propertyNames`, `not.enum`, and closed-schema rules):
 
-1. **In-Memory Runtime Validation (Production Services)**: For standard Shopping payloads, load the bundled OpenAPI 3.1 specification (`@ucp-js/sdk/openapi.json`) directly into [`ajv`](https://ajv.js.org/) (`Ajv2020`) and `ajv-formats` (installed separately) with no `ucp-schema` CLI required. Services with custom capability extensions can instead compile their discovery profile via `ucp-schema generate-openapi --profile profile.json -o openapi.json` and register that document the same way:
+1. **In-Memory Runtime Validation (Production Services)**: For standard Shopping payloads, load the bundled OpenAPI 3.1 specification (`@ucp-js/sdk/openapi.json`) directly into [`ajv`](https://ajv.js.org/) (`Ajv2020`, `ajv >= 8.13`) and `ajv-formats` (installed separately) with no `ucp-schema` CLI required. Note that `@ucp-js/sdk/openapi.json` is compiled in catalog mode (`--schema-dir --vertical shopping`), so all standard Shopping extensions are flattened as optional and wire DTOs remain open (`additionalProperties: true`, while closed constraint schemas preserve `additionalProperties: false`). Services that need custom capability extensions or strict profile-scoped capability composition (for example, requiring AP2) should compile their discovery profile via `ucp-schema generate-openapi --profile profile.json -o openapi.json` and register that document the same way (or validate with `ucp-schema validate --profile`):
 
 ```typescript
 import { Ajv2020 } from "ajv/dist/2020.js";
@@ -106,6 +106,7 @@ import type { Checkout } from "@ucp-js/sdk";
 
 // At startup: compile the bundled OpenAPI 3.1 schemas once in memory
 const ajv = new Ajv2020({ strict: false });
+// ajv-formats is CommonJS; .default works under NodeNext, bundler, and CommonJS
 addFormats.default(ajv);
 ajv.addSchema(openapi, "ucp");
 const validateCheckout = ajv.getSchema("ucp#/components/schemas/Checkout")!;
@@ -135,8 +136,10 @@ This project uses `npm` for package management, `typescript` for building, and t
 
 ### Generating Models
 
-The models are automatically generated from the JSON schemas in the
-[UCP Specification](https://ucp.dev) and pinned via `ucp-lock.json`.
+The bundled OpenAPI 3.1 specification (`src/openapi.json`) is compiled from the
+[UCP Specification](https://ucp.dev) via `ucp-schema generate-openapi`, and
+TypeScript definitions (`src/spec_generated.ts`) are generated from it via
+`openapi-typescript`, pinned via `ucp-lock.json`.
 
 To regenerate models deterministically from the commit pinned in `ucp-lock.json`:
 

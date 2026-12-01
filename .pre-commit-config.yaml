@@ -41,10 +41,4 @@ repos:
     rev: v2.4.1
     hooks:
       - id: codespell
-        args:
-          [
-            "--skip",
-            "package-lock.json,src/openapi.json",
-            "-I",
-            ".codespellignore",
-          ]
+        args: ["--skip", "package-lock.json", "-I", ".codespellignore"]

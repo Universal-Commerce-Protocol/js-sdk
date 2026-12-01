@@ -62,7 +62,7 @@ try {
   const targetChannel = args.ref ? (args.channel ?? (args.ref.startsWith("release/") ? "release" : "draft")) : undefined;
   ensure(!args["write-lock"] || isValidRef(targetChannel, args.ref), `Invalid --ref '${args.ref}' for channel '${targetChannel}'.`);
 
-  const bin = process.env.UCP_SCHEMA_BIN || "ucp-schema";
+  const bin = process.env.UCP_SCHEMA_BIN ? path.resolve(origCwd, process.env.UCP_SCHEMA_BIN) : "ucp-schema";
   if (process.env.UCP_SCHEMA_BIN) {
     try { fs.accessSync(bin, fs.constants.X_OK); } catch { die(`UCP_SCHEMA_BIN='${bin}' is not executable.`); }
   }
@@ -107,25 +107,30 @@ try {
   const schemaDir = fs.existsSync(candidate) && fs.statSync(candidate).isDirectory() ? candidate : inputDir;
   ensure(fs.existsSync(path.join(schemaDir, "ucp.json")), `Could not find ucp.json under '${inputDir}'.`);
 
-  run(bin, ["generate-openapi", "--schema-dir", schemaDir, "--vertical", vertical, "--output", "src/openapi.json"], { stdio: "inherit" });
-  if (!fs.readFileSync("src/openapi.json", "utf8").endsWith("\n")) fs.appendFileSync("src/openapi.json", "\n");
+  let lockPayload = null;
+  if (args["write-lock"]) {
+    const ucpSha = (tryRun("git", ["-C", inputDir, "rev-parse", "HEAD"]) ?? die(`'${inputDir}' is not a git repository.`)).toLowerCase();
+    ensure(SHA_RE.test(ucpSha), `Invalid git HEAD SHA '${ucpSha}'.`);
+    lockPayload = `${JSON.stringify({ channel: targetChannel, ucp_ref: args.ref, ucp_sha: ucpSha, ucp_schema_version: binVersion, vertical }, null, 2)}\n`;
+  }
+
+  const tmpSpec = path.join(tmpRoot, "openapi.json");
+  const tmpTypes = path.join(tmpRoot, "spec_generated.ts");
+  run(bin, ["generate-openapi", "--schema-dir", schemaDir, "--vertical", vertical, "--output", tmpSpec], { stdio: "inherit" });
   run(openapiTs, [
-    "src/openapi.json",
+    tmpSpec,
     "--default-non-nullable",
     "false",
     "--empty-objects-unknown",
     "--root-types",
     "--root-types-no-schema-prefix",
     "-o",
-    "src/spec_generated.ts",
+    tmpTypes,
   ], { stdio: "inherit" });
 
-  if (args["write-lock"]) {
-    const ucpSha = (tryRun("git", ["-C", inputDir, "rev-parse", "HEAD"]) ?? die(`'${inputDir}' is not a git repository.`)).toLowerCase();
-    ensure(SHA_RE.test(ucpSha), `Invalid git HEAD SHA '${ucpSha}'.`);
-    const lock = { channel: targetChannel, ucp_ref: args.ref, ucp_sha: ucpSha, ucp_schema_version: binVersion, vertical };
-    fs.writeFileSync("ucp-lock.json", `${JSON.stringify(lock, null, 2)}\n`);
-  }
+  fs.writeFileSync("src/openapi.json", `${fs.readFileSync(tmpSpec, "utf8").trimEnd()}\n`);
+  fs.copyFileSync(tmpTypes, "src/spec_generated.ts");
+  if (lockPayload) fs.writeFileSync("ucp-lock.json", lockPayload);
 
   run(prettier, ["--write", "src/spec_generated.ts"], { stdio: "inherit" });
 } catch (err) {
