@@ -1028,7 +1028,7 @@ export interface components {
       /** @description Optional merchant links (policies, FAQs). */
       links?: components["schemas"]["Link"][];
       /** @description Policies (e.g., return/refund terms) that apply to the items in this cart. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       /**
        * Format: uri
        * @description URL for cart handoff and session recovery. Enables sharing and human-in-the-loop flows.
@@ -1129,13 +1129,13 @@ export interface components {
     CatalogGetProductResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description The requested product with full detail. Singular — this is a single-resource operation. */
-      product: components["schemas"]["PurchaseOptionsDetailProduct"];
+      product: components["schemas"]["FulfillmentPurchaseOptionsDetailProduct"];
       /** @description Outstanding extension-defined Actions for this product response. */
       actions?: components["schemas"]["Actions"];
       /** @description Warnings or informational messages about the product (e.g., price recently changed, limited availability). */
       messages?: components["schemas"]["Message"][];
       /** @description Policies (e.g., return/refund terms) that apply to this product. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       loyalty?: components["schemas"]["Loyalty"];
     } & {
       [key: string]: unknown;
@@ -1159,13 +1159,13 @@ export interface components {
     CatalogLookupResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description Products matching the requested identifiers. May contain fewer items if some identifiers not found, or more if identifiers match multiple products. */
-      products: components["schemas"]["PurchaseOptionsLookupProduct"][];
+      products: components["schemas"]["FulfillmentPurchaseOptionsLookupProduct"][];
       /** @description Outstanding extension-defined Actions for this catalog lookup response. */
       actions?: components["schemas"]["Actions"];
       /** @description Errors, warnings, or informational messages about the requested items. */
       messages?: components["schemas"]["Message"][];
       /** @description Policies (e.g., return/refund terms) that apply to the products in this response. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       loyalty?: components["schemas"]["Loyalty"];
     } & {
       [key: string]: unknown;
@@ -1186,14 +1186,14 @@ export interface components {
     CatalogSearchResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description Products matching the search criteria. */
-      products: components["schemas"]["PurchaseOptionsProduct"][];
+      products: components["schemas"]["FulfillmentPurchaseOptionsProduct"][];
       pagination?: components["schemas"]["PaginationResponse"];
       /** @description Outstanding extension-defined Actions for this catalog search response. */
       actions?: components["schemas"]["Actions"];
       /** @description Errors, warnings, or informational messages about the search results. */
       messages?: components["schemas"]["Message"][];
       /** @description Policies (e.g., return/refund terms) that apply to the products in these search results. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       loyalty?: components["schemas"]["Loyalty"];
     } & {
       [key: string]: unknown;
@@ -1247,7 +1247,7 @@ export interface components {
       /** @description Links to be displayed by the platform (Privacy Policy, TOS). Mandatory for legal compliance. */
       links: components["schemas"]["Link"][];
       /** @description Policies (e.g., return/refund terms) that apply to the items in this checkout. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       /**
        * Format: date-time
        * @description RFC 3339 expiry timestamp. Default TTL is 6 hours from creation if not sent.
@@ -2081,52 +2081,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * FulfillmentDetailProduct
-     * @description A get_product detail product (carrying selected/options availability signals) whose variants are fulfillment-enriched. Used by get_product.
-     */
-    FulfillmentDetailProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options with availability signals relative to the effective selections. */
-      options?: ({
-        name: string;
-        values: components["schemas"]["DetailOptionValue"][];
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-      /** @description Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes. */
-      selected?: components["schemas"]["SelectedOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * FulfillmentEvent
      * @description Append-only fulfillment event representing an actual shipment. References line items by ID.
      */
@@ -2198,114 +2152,6 @@ export interface components {
       id: string;
       /** @description ID of the selected fulfillment option for this group. */
       selected_option_id?: string | null;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentLookupProduct
-     * @description A lookup product whose variants are fulfillment-enriched, preserving input correlation. Used by lookup.
-     */
-    FulfillmentLookupProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options (Size, Color, etc.). */
-      options?: components["schemas"]["ProductOption"][];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentLookupVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentLookupVariant
-     * @description A lookup variant (carrying input correlation) enriched with fulfillment.
-     */
-    FulfillmentLookupVariant: {
-      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
-      id: string;
-      /** @description Business-assigned identifier for inventory and fulfillment. */
-      sku?: string;
-      /** @description Industry-standard product identifiers for cross-reference and correlation. */
-      barcodes?: ({
-        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
-        type: string;
-        /** @description Barcode value. */
-        value: string;
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description URL-safe variant handle/slug. */
-      handle?: string;
-      /** @description Variant display title (e.g., 'Blue / Large'). */
-      title: string;
-      /** @description Variant description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
-      /** @description Variant categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
-      price: components["schemas"]["Price"];
-      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
-      quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
-      list_price?: components["schemas"]["Price"];
-      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
-      unit_price?: components["schemas"]["UnitPrice"];
-      /** @description Variant availability for purchase. */
-      availability?: components["schemas"]["Availability"];
-      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
-      options?: components["schemas"]["SelectedOption"][];
-      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Variant rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Variant tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard variant model. */
-      metadata?: Record<string, unknown>;
-      /**
-       * FulfillmentLookupVariantSeller
-       * @description Optional seller context for this variant.
-       */
-      seller?: {
-        /** @description Seller display name. */
-        name?: string;
-        /** @description Seller policy and information links. */
-        links?: components["schemas"]["Link"][];
-      } & {
-        [key: string]: unknown;
-      };
-      /** @description Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type. */
-      inputs: components["schemas"]["InputCorrelation"][];
-      fulfillment?: components["schemas"]["CatalogFulfillment"];
     } & {
       [key: string]: unknown;
     };
@@ -2456,10 +2302,56 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * FulfillmentProduct
-     * @description A catalog product whose variants are fulfillment-enriched. Used by search.
+     * FulfillmentPurchaseOptionsDetailProduct
+     * @description A product in a get_product response, extended with effective selections and availability signals on option values.
      */
-    FulfillmentProduct: {
+    FulfillmentPurchaseOptionsDetailProduct: {
+      /** @description Global ID (GID) uniquely identifying this product. */
+      id: string;
+      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
+      handle?: string;
+      /** @description Product title. */
+      title: string;
+      /** @description Product description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical product page URL.
+       */
+      url?: string;
+      /** @description Product categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Price range across all variants. */
+      price_range: components["schemas"]["PriceRange"];
+      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
+      list_price_range?: components["schemas"]["PriceRange"];
+      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Product options with availability signals relative to the effective selections. */
+      options?: ({
+        name: string;
+        values: components["schemas"]["DetailOptionValue"][];
+      } & {
+        [key: string]: unknown;
+      })[];
+      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
+      variants: components["schemas"]["FulfillmentPurchaseOptionsVariant"][];
+      /** @description Aggregate product rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Product tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard product model. */
+      metadata?: Record<string, unknown>;
+      /** @description Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes. */
+      selected?: components["schemas"]["SelectedOption"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentPurchaseOptionsLookupProduct
+     * @description A product in the catalog with variants and options.
+     */
+    FulfillmentPurchaseOptionsLookupProduct: {
       /** @description Global ID (GID) uniquely identifying this product. */
       id: string;
       /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
@@ -2484,7 +2376,7 @@ export interface components {
       /** @description Product options (Size, Color, etc.). */
       options?: components["schemas"]["ProductOption"][];
       /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentVariant"][];
+      variants: components["schemas"]["FulfillmentPurchaseOptionsLookupVariant"][];
       /** @description Aggregate product rating. */
       rating?: components["schemas"]["Rating"];
       /** @description Product tags for categorization and search. */
@@ -2495,35 +2387,10 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * FulfillmentSearchFilters
-     * @description Catalog filters extended with a fulfillment destination filter and a method-type filter.
+     * FulfillmentPurchaseOptionsLookupVariant
+     * @description Variant with required correlation metadata for lookup responses.
      */
-    FulfillmentSearchFilters: {
-      /** @description Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with. */
-      categories?: string[];
-      price?: components["schemas"]["PriceFilter"];
-      /** @description Explicit destination where items are fulfilled. It may differ from the locality or Business Location supplied in `context` (e.g. a gift delivered directly to the recipient). The filter restricts results to what can be fulfilled there and seeds method `availability`. It supersedes `context` only for fulfillment destination and availability resolution. */
-      fulfills_to?: components["schemas"]["FulfillmentDestinationFilter"];
-      /** @description Restrict results to these fulfillment method types (e.g. ["pickup"]). Well-known values: `shipping`, `pickup`. */
-      methods?: string[];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentUpdateRequest
-     * @description Request payload to update an existing Fulfillment. Container for fulfillment methods and availability.
-     */
-    FulfillmentUpdateRequest: {
-      /** @description Fulfillment methods for cart items. */
-      methods?: components["schemas"]["FulfillmentMethodUpdateRequest"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentVariant
-     * @description A catalog variant with fulfillment.
-     */
-    FulfillmentVariant: {
+    FulfillmentPurchaseOptionsLookupVariant: {
       /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
       id: string;
       /** @description Business-assigned identifier for inventory and fulfillment. */
@@ -2571,7 +2438,117 @@ export interface components {
       /** @description Business-defined custom data extending the standard variant model. */
       metadata?: Record<string, unknown>;
       /**
-       * FulfillmentVariantSeller
+       * FulfillmentPurchaseOptionsLookupVariantSeller
+       * @description Optional seller context for this variant.
+       */
+      seller?: {
+        /** @description Seller display name. */
+        name?: string;
+        /** @description Seller policy and information links. */
+        links?: components["schemas"]["Link"][];
+      } & {
+        [key: string]: unknown;
+      };
+      /** @description Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type. */
+      inputs: components["schemas"]["InputCorrelation"][];
+      fulfillment?: components["schemas"]["CatalogFulfillment"];
+      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
+      purchase_options?: components["schemas"]["PurchaseOption"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentPurchaseOptionsProduct
+     * @description A product in the catalog with variants and options.
+     */
+    FulfillmentPurchaseOptionsProduct: {
+      /** @description Global ID (GID) uniquely identifying this product. */
+      id: string;
+      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
+      handle?: string;
+      /** @description Product title. */
+      title: string;
+      /** @description Product description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical product page URL.
+       */
+      url?: string;
+      /** @description Product categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Price range across all variants. */
+      price_range: components["schemas"]["PriceRange"];
+      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
+      list_price_range?: components["schemas"]["PriceRange"];
+      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Product options (Size, Color, etc.). */
+      options?: components["schemas"]["ProductOption"][];
+      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
+      variants: components["schemas"]["FulfillmentPurchaseOptionsVariant"][];
+      /** @description Aggregate product rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Product tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard product model. */
+      metadata?: Record<string, unknown>;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentPurchaseOptionsVariant
+     * @description A purchasable variant of a product with specific option selections.
+     */
+    FulfillmentPurchaseOptionsVariant: {
+      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
+      id: string;
+      /** @description Business-assigned identifier for inventory and fulfillment. */
+      sku?: string;
+      /** @description Industry-standard product identifiers for cross-reference and correlation. */
+      barcodes?: ({
+        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
+        type: string;
+        /** @description Barcode value. */
+        value: string;
+      } & {
+        [key: string]: unknown;
+      })[];
+      /** @description URL-safe variant handle/slug. */
+      handle?: string;
+      /** @description Variant display title (e.g., 'Blue / Large'). */
+      title: string;
+      /** @description Variant description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical variant page URL.
+       */
+      url?: string;
+      /** @description Variant categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
+      price: components["schemas"]["Price"];
+      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
+      quantity_unit?: components["schemas"]["QuantityUnit"];
+      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
+      list_price?: components["schemas"]["Price"];
+      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
+      unit_price?: components["schemas"]["UnitPrice"];
+      /** @description Variant availability for purchase. */
+      availability?: components["schemas"]["Availability"];
+      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
+      options?: components["schemas"]["SelectedOption"][];
+      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Variant rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Variant tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard variant model. */
+      metadata?: Record<string, unknown>;
+      /**
+       * FulfillmentPurchaseOptionsVariantSeller
        * @description Optional seller context for this variant.
        */
       seller?: {
@@ -2583,6 +2560,33 @@ export interface components {
         [key: string]: unknown;
       };
       fulfillment?: components["schemas"]["CatalogFulfillment"];
+      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
+      purchase_options?: components["schemas"]["PurchaseOption"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentSearchFilters
+     * @description Catalog filters extended with a fulfillment destination filter and a method-type filter.
+     */
+    FulfillmentSearchFilters: {
+      /** @description Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with. */
+      categories?: string[];
+      price?: components["schemas"]["PriceFilter"];
+      /** @description Explicit destination where items are fulfilled. It may differ from the locality or Business Location supplied in `context` (e.g. a gift delivered directly to the recipient). The filter restricts results to what can be fulfilled there and seeds method `availability`. It supersedes `context` only for fulfillment destination and availability resolution. */
+      fulfills_to?: components["schemas"]["FulfillmentDestinationFilter"];
+      /** @description Restrict results to these fulfillment method types (e.g. ["pickup"]). Well-known values: `shipping`, `pickup`. */
+      methods?: string[];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentUpdateRequest
+     * @description Request payload to update an existing Fulfillment. Container for fulfillment methods and availability.
+     */
+    FulfillmentUpdateRequest: {
+      /** @description Fulfillment methods for cart items. */
+      methods?: components["schemas"]["FulfillmentMethodUpdateRequest"][];
     } & {
       [key: string]: unknown;
     };
@@ -3941,7 +3945,7 @@ export interface components {
       /** @description Different totals for the order. */
       totals: components["schemas"]["Totals"];
       /** @description Snapshot of the policies that applied to the items at checkout, captured on the order as a durable record. `applies_to` targets are relative to the response root. */
-      policies?: components["schemas"]["PurchaseOptionsPoliciesItem"][];
+      policies?: components["schemas"]["Policy"][];
       /** @description Business outcome messages (errors, warnings, informational). Present when the business needs to communicate status or issues to the platform. */
       messages?: components["schemas"]["Message"][];
       /** @description Snapshot of the attribution associated with the originating checkout. Read-only on the order. */
@@ -4552,33 +4556,15 @@ export interface components {
      * Policy
      * @description A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
      */
-    Policy: {
-      /** @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values. */
-      type: components["schemas"]["ReverseDomainName"];
-      /** @description Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section). */
-      description: components["schemas"]["Description"];
-      /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
-      applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PolicyReturnPoliciesItem
-     * @description A `policies[]` entry; validates against `return_policy` when `type` is `dev.ucp.shopping.policy.return`.
-     */
-    PolicyReturnPoliciesItem:
+    Policy:
       | components["schemas"]["ReturnPolicy"]
-      | components["schemas"]["PolicyReturnPoliciesItemBase"];
+      | components["schemas"]["SubscriptionPolicy"]
+      | components["schemas"]["PolicyBase"];
     /**
-     * PolicyReturnPoliciesItemBase
-     * @description A `policies[]` entry; validates against `return_policy` when `type` is `dev.ucp.shopping.policy.return`.
+     * PolicyBase
+     * @description A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
      */
-    PolicyReturnPoliciesItemBase: {
+    PolicyBase: {
       /**
        * @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
        * @example dev.ucp.shopping.checkout
@@ -4792,303 +4778,6 @@ export interface components {
       price: components["schemas"]["Price"];
       /** @description The recurring orders that follow the current purchase, as consecutive schedules in the order they take effect. Present only on an option that results in recurring orders; binding once selected on a cart or checkout line. */
       schedules?: components["schemas"]["SubscriptionSchedule"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsDetailProduct
-     * @description A get_product detail product whose variants carry purchase options. Used by get_product.
-     */
-    PurchaseOptionsDetailProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options with availability signals relative to the effective selections. */
-      options?: ({
-        name: string;
-        values: components["schemas"]["DetailOptionValue"][];
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["PurchaseOptionsVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-      /** @description Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes. */
-      selected?: components["schemas"]["SelectedOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsLookupProduct
-     * @description A lookup product whose variants carry purchase options, preserving input correlation. Used by lookup.
-     */
-    PurchaseOptionsLookupProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options (Size, Color, etc.). */
-      options?: components["schemas"]["ProductOption"][];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["PurchaseOptionsLookupVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsLookupVariant
-     * @description A lookup variant (carrying input correlation) carrying purchase options.
-     */
-    PurchaseOptionsLookupVariant: {
-      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
-      id: string;
-      /** @description Business-assigned identifier for inventory and fulfillment. */
-      sku?: string;
-      /** @description Industry-standard product identifiers for cross-reference and correlation. */
-      barcodes?: ({
-        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
-        type: string;
-        /** @description Barcode value. */
-        value: string;
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description URL-safe variant handle/slug. */
-      handle?: string;
-      /** @description Variant display title (e.g., 'Blue / Large'). */
-      title: string;
-      /** @description Variant description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
-      /** @description Variant categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
-      price: components["schemas"]["Price"];
-      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
-      quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
-      list_price?: components["schemas"]["Price"];
-      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
-      unit_price?: components["schemas"]["UnitPrice"];
-      /** @description Variant availability for purchase. */
-      availability?: components["schemas"]["Availability"];
-      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
-      options?: components["schemas"]["SelectedOption"][];
-      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Variant rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Variant tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard variant model. */
-      metadata?: Record<string, unknown>;
-      /**
-       * PurchaseOptionsLookupVariantSeller
-       * @description Optional seller context for this variant.
-       */
-      seller?: {
-        /** @description Seller display name. */
-        name?: string;
-        /** @description Seller policy and information links. */
-        links?: components["schemas"]["Link"][];
-      } & {
-        [key: string]: unknown;
-      };
-      /** @description Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type. */
-      inputs: components["schemas"]["InputCorrelation"][];
-      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsPoliciesItem
-     * @description A `policies[]` entry; validates against `subscription_policy` when `type` is `dev.ucp.shopping.policy.subscription`.
-     */
-    PurchaseOptionsPoliciesItem:
-      | components["schemas"]["SubscriptionPolicy"]
-      | components["schemas"]["PurchaseOptionsPoliciesItemBase"];
-    /**
-     * PurchaseOptionsPoliciesItemBase
-     * @description A `policies[]` entry; validates against `subscription_policy` when `type` is `dev.ucp.shopping.policy.subscription`.
-     */
-    PurchaseOptionsPoliciesItemBase: {
-      /**
-       * @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-       * @example dev.ucp.shopping.checkout
-       * @example dev.ucp.common.identity_linking
-       * @example com.example.loyalty_gold
-       * @example com.example-shop.checkout
-       * @example com.2example.cart
-       * @example uk.co.example-shop.checkout
-       * @example xn--p1ai.example.checkout
-       */
-      type: string;
-      /** @description Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section). */
-      description: components["schemas"]["Description"];
-      /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
-      applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsProduct
-     * @description A catalog product whose variants carry purchase options. Used by search.
-     */
-    PurchaseOptionsProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options (Size, Color, etc.). */
-      options?: components["schemas"]["ProductOption"][];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["PurchaseOptionsVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOptionsVariant
-     * @description A catalog variant carrying purchase options.
-     */
-    PurchaseOptionsVariant: {
-      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
-      id: string;
-      /** @description Business-assigned identifier for inventory and fulfillment. */
-      sku?: string;
-      /** @description Industry-standard product identifiers for cross-reference and correlation. */
-      barcodes?: ({
-        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
-        type: string;
-        /** @description Barcode value. */
-        value: string;
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description URL-safe variant handle/slug. */
-      handle?: string;
-      /** @description Variant display title (e.g., 'Blue / Large'). */
-      title: string;
-      /** @description Variant description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
-      /** @description Variant categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
-      price: components["schemas"]["Price"];
-      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
-      quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
-      list_price?: components["schemas"]["Price"];
-      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
-      unit_price?: components["schemas"]["UnitPrice"];
-      /** @description Variant availability for purchase. */
-      availability?: components["schemas"]["Availability"];
-      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
-      options?: components["schemas"]["SelectedOption"][];
-      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Variant rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Variant tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard variant model. */
-      metadata?: Record<string, unknown>;
-      /**
-       * PurchaseOptionsVariantSeller
-       * @description Optional seller context for this variant.
-       */
-      seller?: {
-        /** @description Seller display name. */
-        name?: string;
-        /** @description Seller policy and information links. */
-        links?: components["schemas"]["Link"][];
-      } & {
-        [key: string]: unknown;
-      };
-      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
     } & {
       [key: string]: unknown;
     };
@@ -5412,6 +5101,13 @@ export interface components {
     ReturnPolicy: {
       /**
        * @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
+       * @example dev.ucp.shopping.checkout
+       * @example dev.ucp.common.identity_linking
+       * @example com.example.loyalty_gold
+       * @example com.example-shop.checkout
+       * @example com.2example.cart
+       * @example uk.co.example-shop.checkout
+       * @example xn--p1ai.example.checkout
        * @constant
        */
       type: "dev.ucp.shopping.policy.return";
@@ -6160,6 +5856,13 @@ export interface components {
     SubscriptionPolicy: {
       /**
        * @description Policy discriminator for subscription terms.
+       * @example dev.ucp.shopping.checkout
+       * @example dev.ucp.common.identity_linking
+       * @example com.example.loyalty_gold
+       * @example com.example-shop.checkout
+       * @example com.2example.cart
+       * @example uk.co.example-shop.checkout
+       * @example xn--p1ai.example.checkout
        * @constant
        */
       type: "dev.ucp.shopping.policy.subscription";
@@ -6825,18 +6528,12 @@ export type FulfillmentDestinationBase =
   components["schemas"]["FulfillmentDestinationBase"];
 export type FulfillmentDestinationFilter =
   components["schemas"]["FulfillmentDestinationFilter"];
-export type FulfillmentDetailProduct =
-  components["schemas"]["FulfillmentDetailProduct"];
 export type FulfillmentEvent = components["schemas"]["FulfillmentEvent"];
 export type FulfillmentGroup = components["schemas"]["FulfillmentGroup"];
 export type FulfillmentGroupCreateRequest =
   components["schemas"]["FulfillmentGroupCreateRequest"];
 export type FulfillmentGroupUpdateRequest =
   components["schemas"]["FulfillmentGroupUpdateRequest"];
-export type FulfillmentLookupProduct =
-  components["schemas"]["FulfillmentLookupProduct"];
-export type FulfillmentLookupVariant =
-  components["schemas"]["FulfillmentLookupVariant"];
 export type FulfillmentMethod = components["schemas"]["FulfillmentMethod"];
 export type FulfillmentMethodBase =
   components["schemas"]["FulfillmentMethodBase"];
@@ -6853,12 +6550,20 @@ export type FulfillmentOptionBase =
   components["schemas"]["FulfillmentOptionBase"];
 export type FulfillmentPlatformSchema =
   components["schemas"]["FulfillmentPlatformSchema"];
-export type FulfillmentProduct = components["schemas"]["FulfillmentProduct"];
+export type FulfillmentPurchaseOptionsDetailProduct =
+  components["schemas"]["FulfillmentPurchaseOptionsDetailProduct"];
+export type FulfillmentPurchaseOptionsLookupProduct =
+  components["schemas"]["FulfillmentPurchaseOptionsLookupProduct"];
+export type FulfillmentPurchaseOptionsLookupVariant =
+  components["schemas"]["FulfillmentPurchaseOptionsLookupVariant"];
+export type FulfillmentPurchaseOptionsProduct =
+  components["schemas"]["FulfillmentPurchaseOptionsProduct"];
+export type FulfillmentPurchaseOptionsVariant =
+  components["schemas"]["FulfillmentPurchaseOptionsVariant"];
 export type FulfillmentSearchFilters =
   components["schemas"]["FulfillmentSearchFilters"];
 export type FulfillmentUpdateRequest =
   components["schemas"]["FulfillmentUpdateRequest"];
-export type FulfillmentVariant = components["schemas"]["FulfillmentVariant"];
 export type Geo = components["schemas"]["Geo"];
 export type Id = components["schemas"]["Id"];
 export type IdentityLinkingBusinessSchema =
@@ -6982,10 +6687,7 @@ export type PickupMethodUpdateRequest =
 export type PlatformFulfillmentConfig =
   components["schemas"]["PlatformFulfillmentConfig"];
 export type Policy = components["schemas"]["Policy"];
-export type PolicyReturnPoliciesItem =
-  components["schemas"]["PolicyReturnPoliciesItem"];
-export type PolicyReturnPoliciesItemBase =
-  components["schemas"]["PolicyReturnPoliciesItemBase"];
+export type PolicyBase = components["schemas"]["PolicyBase"];
 export type PostalAddress = components["schemas"]["PostalAddress"];
 export type Price = components["schemas"]["Price"];
 export type PriceFilter = components["schemas"]["PriceFilter"];
@@ -7001,20 +6703,6 @@ export type ProfilePlatformSchema =
 export type Provider = components["schemas"]["Provider"];
 export type ProviderBase = components["schemas"]["ProviderBase"];
 export type PurchaseOption = components["schemas"]["PurchaseOption"];
-export type PurchaseOptionsDetailProduct =
-  components["schemas"]["PurchaseOptionsDetailProduct"];
-export type PurchaseOptionsLookupProduct =
-  components["schemas"]["PurchaseOptionsLookupProduct"];
-export type PurchaseOptionsLookupVariant =
-  components["schemas"]["PurchaseOptionsLookupVariant"];
-export type PurchaseOptionsPoliciesItem =
-  components["schemas"]["PurchaseOptionsPoliciesItem"];
-export type PurchaseOptionsPoliciesItemBase =
-  components["schemas"]["PurchaseOptionsPoliciesItemBase"];
-export type PurchaseOptionsProduct =
-  components["schemas"]["PurchaseOptionsProduct"];
-export type PurchaseOptionsVariant =
-  components["schemas"]["PurchaseOptionsVariant"];
 export type QuantityUnit = components["schemas"]["QuantityUnit"];
 export type Rating = components["schemas"]["Rating"];
 export type RequestConstraints = components["schemas"]["RequestConstraints"];
