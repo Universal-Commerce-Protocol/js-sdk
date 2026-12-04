@@ -92,10 +92,13 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       const tmpEnvDir = path.join(sandbox, "tmp");
       const argvLog = path.join(sandbox, "argv.txt");
       fs.mkdirSync(tmpEnvDir);
+      const baseEnv = { ...process.env, TMPDIR: tmpEnvDir };
+      delete baseEnv.UCP_SCHEMA_VERSION;
+      delete baseEnv.UCP_SKIP_VERSION_CHECK;
       const runCli = (args, extraEnv) =>
         spawnSync(script, args, {
           encoding: "utf8",
-          env: { ...process.env, TMPDIR: tmpEnvDir, ...extraEnv },
+          env: { ...baseEnv, ...extraEnv },
         });
 
       const oldBin = path.join(sandbox, "old-bin");
