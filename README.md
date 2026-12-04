@@ -35,10 +35,10 @@ compiled Shopping OpenAPI 3.1 specification (`@ucp-js/sdk/openapi.json`).
 
 Starting with the `2026-08-25` UCP specification release, `@ucp-js/sdk` uses spec-aligned `YYYYMMDD.MINOR.PATCH` versioning on `release/YYYY-MM-DD` branches (for example, `20260825.0.0`), while `main` tracks the `draft` UCP schema channel (`0.0.0-draft`, pinned in `ucp-lock.json`):
 
-| SDK Version / Channel      | UCP Schema Version                       | npm Dist-Tag / Install Source                                  |
+| SDK Version / Channel      | UCP Schema Version                       | Install Source                                                 |
 | -------------------------- | ---------------------------------------- | -------------------------------------------------------------- |
 | `0.0.0-draft` (`main`)     | `draft` (`ucp@main` via `ucp-lock.json`) | Git-native (`github:Universal-Commerce-Protocol/js-sdk#<sha>`) |
-| **`YYYYMMDD.MINOR.PATCH`** | **`YYYY-MM-DD` (`>= 2026-08-25`)**       | **`latest` / `release-YYYY-MM-DD`**                            |
+| **`YYYYMMDD.MINOR.PATCH`** | **`YYYY-MM-DD` (`>= 2026-08-25`)**       | **npm (`latest` or `^YYYYMMDD.0.0`)**                          |
 | `0.5.x`                    | `2026-08-25`                             | Legacy `0.x` release                                           |
 | `0.4.x`                    | `2026-04-08`                             | Legacy `0.x` release                                           |
 | `0.1.1`                    | `2026-01-23`                             | Legacy `0.x` release                                           |
@@ -52,10 +52,10 @@ To install the latest published UCP specification release from npm:
 npm install @ucp-js/sdk
 ```
 
-To pin your project to a specific UCP specification release track (`release/YYYY-MM-DD`):
+To pin your project to a specific UCP specification release epoch (for example, `2026-08-25`) while still receiving SDK updates within that specification version:
 
 ```bash
-npm install @ucp-js/sdk@release-YYYY-MM-DD
+npm install "@ucp-js/sdk@^20260825.0.0"
 ```
 
 To install the `draft` schema channel directly from a commit SHA on `main` (which automatically compiles `dist/` via the package `prepare` script):
@@ -63,6 +63,15 @@ To install the `draft` schema channel directly from a commit SHA on `main` (whic
 ```bash
 npm install github:Universal-Commerce-Protocol/js-sdk#<commit-sha>
 ```
+
+### Upgrading from `0.5.x`
+
+Moving from `0.5.x` to `20260825.0.0` (and later `YYYYMMDD.MINOR.PATCH` releases) is a breaking change:
+
+- **Version range:** Existing `^0.5.x` ranges will not upgrade automatically; update your dependency explicitly (for example, `npm install "@ucp-js/sdk@^20260825.0.0"`).
+- **No runtime Zod schemas:** All runtime `*Schema` Zod exports have been removed, leaving `@ucp-js/sdk` as zero-dependency TypeScript types plus `@ucp-js/sdk/openapi.json`.
+- **Runtime validation:** Validate incoming payloads with `Ajv2020` and `ajv-formats` against `@ucp-js/sdk/openapi.json` (see [Validation](#validation)).
+- **Type names:** Component schemas whose canonical OpenAPI names end in `Schema` (such as `ProfileBusinessSchema` and `UcpBusinessSchema`) keep that suffix, and nested inline shapes are accessed via indexed types (such as `Order["fulfillment"]`).
 
 ## Usage
 
