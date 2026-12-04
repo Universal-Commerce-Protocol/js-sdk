@@ -798,7 +798,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -828,7 +828,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -858,7 +858,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -888,7 +888,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -1079,52 +1079,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * CatalogFeedManifest
-     * @description Feed manifest whose records are catalog Products. Adds `filters` to the manifest, using the Catalog Search filter vocabulary.
-     */
-    CatalogFeedManifest: {
-      /** @description Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response. */
-      ucp: components["schemas"]["ResponseFeedSchema"];
-      /** @description The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document. */
-      id: string;
-      /**
-       * @description Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
-       * @example dev.ucp.shopping.catalog.jsonl
-       * @example dev.ucp.shopping.catalog.parquet
-       * @example com.example.provider.feed.tsv
-       */
-      format: components["schemas"]["ReverseDomainName"];
-      /** @description Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
-      context: components["schemas"]["Context"];
-      /** @description Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. */
-      extends?: string | string[];
-      /**
-       * Format: date-time
-       * @description Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
-       */
-      generated_at: string;
-      /**
-       * Format: date-time
-       * @description Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
-       */
-      expires_at: string;
-      /** @description Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete. */
-      files: components["schemas"]["FeedFile"][];
-      /** @description Links to terms and policies governing the Platform's use of this snapshot's records. */
-      links?: components["schemas"]["Link"][];
-      /** @description Errors, warnings, or informational messages about this snapshot. */
-      messages?: components["schemas"]["Message"][];
-      /** @description Row-inclusion predicates the Business applied when generating this snapshot, using the same names and semantics as Catalog Search filters. Absent means no filter was applied. */
-      filters?: components["schemas"]["SearchFilters"];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * CatalogFeedRecord
-     * @description Catalog Product with nested Variants.
-     */
-    CatalogFeedRecord: components["schemas"]["Product"];
-    /**
      * CatalogFulfillment
      * @description How a catalog variant can be fulfilled. Mirrors checkout `fulfillment`.
      */
@@ -1175,7 +1129,7 @@ export interface components {
     CatalogGetProductResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description The requested product with full detail. Singular — this is a single-resource operation. */
-      product: components["schemas"]["FulfillmentPurchaseOptionsDetailProduct"];
+      product: components["schemas"]["FulfillmentDetailProduct"];
       /** @description Outstanding extension-defined Actions for this product response. */
       actions?: components["schemas"]["Actions"];
       /** @description Warnings or informational messages about the product (e.g., price recently changed, limited availability). */
@@ -1205,7 +1159,7 @@ export interface components {
     CatalogLookupResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description Products matching the requested identifiers. May contain fewer items if some identifiers not found, or more if identifiers match multiple products. */
-      products: components["schemas"]["FulfillmentPurchaseOptionsLookupProduct"][];
+      products: components["schemas"]["FulfillmentLookupProduct"][];
       /** @description Outstanding extension-defined Actions for this catalog lookup response. */
       actions?: components["schemas"]["Actions"];
       /** @description Errors, warnings, or informational messages about the requested items. */
@@ -1232,7 +1186,7 @@ export interface components {
     CatalogSearchResponse: {
       ucp: components["schemas"]["ResponseCatalogSchema"];
       /** @description Products matching the search criteria. */
-      products: components["schemas"]["FulfillmentPurchaseOptionsProduct"][];
+      products: components["schemas"]["FulfillmentProduct"][];
       pagination?: components["schemas"]["PaginationResponse"];
       /** @description Outstanding extension-defined Actions for this catalog search response. */
       actions?: components["schemas"]["Actions"];
@@ -1264,7 +1218,7 @@ export interface components {
       ucp: components["schemas"]["ResponseCheckoutSchema"];
       /** @description Unique identifier of the checkout session. */
       id: string;
-      /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
+      /** @description List of line items being checked out. */
       line_items: components["schemas"]["LineItem"][];
       /** @description Buyer with consent tracking. */
       buyer?: components["schemas"]["Buyer"];
@@ -1308,6 +1262,8 @@ export interface components {
       payment?: components["schemas"]["Payment"];
       /** @description Details about an order created for this checkout session. */
       order?: components["schemas"]["OrderConfirmation"];
+      /** @description Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload. */
+      cart_id?: string;
       loyalty?: components["schemas"]["Loyalty"];
       ap2?: components["schemas"]["Ap2WithMerchantAuthorization"] &
         components["schemas"]["Ap2WithCheckoutMandate"];
@@ -1328,6 +1284,11 @@ export interface components {
       attribution?: components["schemas"]["Attribution"];
       /** @description Payment details with available and selected payment terms. */
       payment: components["schemas"]["PaymentCompleteRequest"];
+      /**
+       * @deprecated
+       * @description Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload.
+       */
+      cart_id?: string;
       ap2?: components["schemas"]["Ap2WithCheckoutMandateCompleteRequest"];
     } & {
       [key: string]: unknown;
@@ -1336,43 +1297,24 @@ export interface components {
      * CheckoutCreateRequest
      * @description Request payload to create a new Checkout. Base checkout schema. Extensions compose onto this using allOf.
      */
-    CheckoutCreateRequest:
-      | ({
-          /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
-          line_items: components["schemas"]["LineItemCreateRequest"][];
-          /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
-          cart_id?: string;
-          /** @description Buyer with consent tracking. */
-          buyer?: components["schemas"]["BuyerCreateRequest"];
-          context?: components["schemas"]["Context"];
-          signals?: components["schemas"]["Signals"];
-          attribution?: components["schemas"]["Attribution"];
-          /** @description Payment details with available and selected payment terms. */
-          payment?: components["schemas"]["PaymentCreateRequest"];
-          discounts?: components["schemas"]["DiscountsObjectCreateRequest"];
-          /** @description Fulfillment details. */
-          fulfillment?: components["schemas"]["FulfillmentCreateRequest"];
-        } & {
-          [key: string]: unknown;
-        })
-      | ({
-          /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
-          line_items?: components["schemas"]["LineItemCreateRequest"][];
-          /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
-          cart_id: string;
-          /** @description Buyer with consent tracking. */
-          buyer?: components["schemas"]["BuyerCreateRequest"];
-          context?: components["schemas"]["Context"];
-          signals?: components["schemas"]["Signals"];
-          attribution?: components["schemas"]["Attribution"];
-          /** @description Payment details with available and selected payment terms. */
-          payment?: components["schemas"]["PaymentCreateRequest"];
-          discounts?: components["schemas"]["DiscountsObjectCreateRequest"];
-          /** @description Fulfillment details. */
-          fulfillment?: components["schemas"]["FulfillmentCreateRequest"];
-        } & {
-          [key: string]: unknown;
-        });
+    CheckoutCreateRequest: {
+      /** @description List of line items being checked out. */
+      line_items: components["schemas"]["LineItemCreateRequest"][];
+      /** @description Buyer with consent tracking. */
+      buyer?: components["schemas"]["BuyerCreateRequest"];
+      context?: components["schemas"]["Context"];
+      signals?: components["schemas"]["Signals"];
+      attribution?: components["schemas"]["Attribution"];
+      /** @description Payment details with available and selected payment terms. */
+      payment?: components["schemas"]["PaymentCreateRequest"];
+      /** @description Cart ID to convert to checkout. Business MUST use cart contents (line_items, context, buyer) and MUST ignore overlapping fields in checkout payload. */
+      cart_id?: string;
+      discounts?: components["schemas"]["DiscountsObjectCreateRequest"];
+      /** @description Fulfillment details. */
+      fulfillment?: components["schemas"]["FulfillmentCreateRequest"];
+    } & {
+      [key: string]: unknown;
+    };
     /**
      * CheckoutMandate
      * @description SD-JWT+kb credential in `ap2.checkout_mandate`. Proving user authorization for the checkout. Contains the full checkout including `ap2.merchant_authorization`.
@@ -1383,7 +1325,7 @@ export interface components {
      * @description Request payload to update an existing Checkout. Base checkout schema. Extensions compose onto this using allOf.
      */
     CheckoutUpdateRequest: {
-      /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
+      /** @description List of line items being checked out. */
       line_items: components["schemas"]["LineItemUpdateRequest"][];
       /** @description Buyer with consent tracking. */
       buyer?: components["schemas"]["BuyerUpdateRequest"];
@@ -1681,24 +1623,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * DateInterval
-     * @description Represents a closed date range defined by start and end dates.
-     */
-    DateInterval: {
-      /**
-       * Format: date
-       * @description Start date of the interval in ISO 8601 format.
-       */
-      start_date: string;
-      /**
-       * Format: date
-       * @description End date of the interval in ISO 8601 format. MUST be on or after `start_date`.
-       */
-      end_date: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * Description
      * @description Description content in one or more formats. At least one format must be provided.
      */
@@ -1750,7 +1674,7 @@ export interface components {
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
       price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
+      /** @description List price range before discounts (for strikethrough display). */
       list_price_range?: components["schemas"]["PriceRange"];
       /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
       media?: components["schemas"]["Media"][];
@@ -1806,12 +1730,6 @@ export interface components {
     } & {
       [key: string]: unknown;
     };
-    /**
-     * Duration
-     * Format: duration
-     * @description A length of time as an ISO 8601 duration (RFC 3339 Appendix A grammar) with whole-number components greater than zero: weeks alone, or years, months, and days in that order, optionally followed by `T` and hours, minutes, and seconds in that order, each at most once (e.g., `P30D` is 30 days, `PT30M` is 30 minutes, `P1M` is one month; `T` separates date units from time units, so `M` before it means months and after it minutes). It states a length, not an instant; resolving it to a calendar time is up to the schema that uses it.
-     */
-    Duration: string;
     /**
      * EarningBreakdown
      * @description Breakdown rule of the reward earnings
@@ -1914,7 +1832,6 @@ export interface components {
      * @example eligibility_invalid
      * @example identity_required
      * @example insufficient_scope
-     * @example purchase_option_unavailable
      */
     ErrorCode: string;
     /**
@@ -2004,233 +1921,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * Fee
-     * @description A charge on a return, typed by what it is for, as an estimated maximum. `amount` states a flat charge, where `0` means nothing is charged; `basis_points` states a percentage, optionally capped by `max_amount`; with neither, the fee is charged at its actual cost and no maximum is stated.
-     */
-    Fee: ({
-      /** @description Fee kind, as a reverse-domain name. Well-known values: `dev.ucp.shopping.fee.restocking` (a deduction from the refund, charged per one whole `quantity_unit.unit` returned, for example per lb, or per `each` when `quantity_unit` is absent), `dev.ucp.shopping.fee.return_shipping` (the cost of shipping the return, charged per return shipment), `dev.ucp.shopping.fee.handling` (charged per return request). Vendor kinds use the vendor's own namespace (e.g., `com.example.fee.eco`) and are charged per return request. A vendor fee charged on another basis, such as per item, omits `amount` and states its terms in `display_text`. A fee with an unknown `type` MUST carry `display_text`. Omitted only on an entry with `amount: 0`, which states that the business charges no fee of any kind in its scope, including vendor kinds and kinds defined later. */
-      type?: components["schemas"]["ReverseDomainName"];
-      /** @description Return channels this fee applies to; omitted means every channel. A channel need not be listed in the policy's `methods`. When more than one entry applies to a fee on a channel, an entry that lists the channel takes precedence over one that does not; among entries that both list the channel or both do not, an entry with a `type` takes precedence over one without. */
-      methods?: string[];
-      /** @description Estimated maximum flat charge, in ISO 4217 minor units of the currency the covered items are priced in, charged per the unit of the fee `type`. `0` states that nothing is charged. Mutually exclusive with `basis_points`. */
-      amount?: components["schemas"]["Amount"];
-      /** @description Estimated maximum charge in basis points (hundredths of a percent; `1250` = 12.5%) of the amount paid for the returned quantity, after item-level discounts and excluding tax, shipping, and other fees. On catalog surfaces, where no amount has been paid, it applies to the covered product's price. Mutually exclusive with `amount`. */
-      basis_points?: number;
-      /** @description Cap on a `basis_points` charge: the charge is at most this amount, in ISO 4217 minor units of the currency the covered items are priced in, per the unit of the fee `type`. Requires `basis_points`. */
-      max_amount?: components["schemas"]["Amount"];
-      /** @description Human-readable fee label, naming any condition under which the fee applies (e.g., '15% restocking fee on opened items'). Required when `type` is not a well-known fee kind, and when the fee has neither `amount` nor `basis_points`. */
-      display_text?: string;
-    } & {
-      [key: string]: unknown;
-    }) &
-      (unknown & unknown & unknown);
-    /**
-     * Feed
-     * @description A feed list entry: the Business's advertisement of one feed and a pointer to its current snapshot. The entry is for discovery; the manifest is authoritative.
-     */
-    Feed: {
-      /** @description Business-assigned, stable identifier for the feed. Opaque to Platforms; unique within the Business's feed list. Identifies the feed across snapshots: `generated_at` advances, `id` does not. */
-      id: string;
-      /** @description The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
-      context: components["schemas"]["Context"];
-      /**
-       * @description Copy of the referenced manifest's namespaced format identifier. Allows Platforms to skip unsupported formats before fetching the manifest.
-       * @example dev.ucp.shopping.catalog.jsonl
-       * @example dev.ucp.shopping.catalog.parquet
-       * @example com.example.provider.feed.tsv
-       */
-      format: components["schemas"]["ReverseDomainName"];
-      /**
-       * Format: duration
-       * @description Expected cadence between snapshots as an ISO 8601 duration (RFC 3339 Appendix A), e.g. `P1D`, `PT2H`. A positive duration. Advisory: it states the Business's intent, not a guarantee. Platforms are expected to poll no more often than the shortest interval among the feeds they consume unless the Business agrees otherwise.
-       */
-      interval: string;
-      /**
-       * Format: date-time
-       * @description Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest.
-       */
-      generated_at: string;
-      /**
-       * Format: uri
-       * @description Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
-       */
-      manifest: string;
-      /** @description `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone. */
-      extends?: string | string[];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedBusinessSchema
-     * @description Business declaration for the feed endpoint.
-     */
-    FeedBusinessSchema: {
-      /** @description Entity version in YYYY-MM-DD format. */
-      version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
-      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
-      id?: string;
-      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
-      config: components["schemas"]["FeedConfig"];
-      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
-      extends?:
-        | components["schemas"]["ReverseDomainName"]
-        | components["schemas"]["ReverseDomainName"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedConfig
-     * @description Business feed endpoint configuration.
-     */
-    FeedConfig: {
-      endpoint: components["schemas"]["FeedEndpoint"];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedEndpoint
-     * Format: uri
-     * @description Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
-     */
-    FeedEndpoint: string;
-    /**
-     * FeedFile
-     * @description One file in a snapshot. Encoded per the manifest's `format`.
-     */
-    FeedFile: {
-      /**
-       * Format: uri-reference
-       * @description Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
-       */
-      url: string;
-      /** @description RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file. */
-      digest?: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedList
-     * @description The feed list document served at the capability's `config.endpoint`: the feeds the Business makes available to the calling Platform.
-     */
-    FeedList: {
-      ucp: components["schemas"]["ResponseFeedSchema"];
-      /** @description Feeds available to the calling Platform. May be empty. The document is provisioned for the caller: an unauthenticated fetch returns the Business's public feeds, if any; an authenticated fetch returns the feeds the Business has provisioned for that Platform. The order of entries carries no meaning, except that a Platform applies supplemental feeds of the same base feed in list order. */
-      feeds: components["schemas"]["Feed"][];
-      /** @description Errors, warnings, or informational messages about the feed list. */
-      messages?: components["schemas"]["Message"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedManifest
-     * @description The document at a feed entry's `manifest` URL: a complete materialization of one feed as of `generated_at`. Identified by (`id`, `generated_at`); once published, the manifest document does not change, and a correction is a new snapshot with a later `generated_at` and a distinct manifest URL. The manifest is authoritative; the feed list entry is for discovery.
-     */
-    FeedManifest: {
-      /** @description Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response. */
-      ucp: components["schemas"]["ResponseFeedSchema"];
-      /** @description The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document. */
-      id: string;
-      /**
-       * @description Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
-       * @example dev.ucp.shopping.catalog.jsonl
-       * @example dev.ucp.shopping.catalog.parquet
-       * @example com.example.provider.feed.tsv
-       */
-      format: components["schemas"]["ReverseDomainName"];
-      /** @description Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
-      context: components["schemas"]["Context"];
-      /** @description Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. */
-      extends?: string | string[];
-      /**
-       * Format: date-time
-       * @description Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
-       */
-      generated_at: string;
-      /**
-       * Format: date-time
-       * @description Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
-       */
-      expires_at: string;
-      /** @description Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete. */
-      files: components["schemas"]["FeedFile"][];
-      /** @description Links to terms and policies governing the Platform's use of this snapshot's records. */
-      links?: components["schemas"]["Link"][];
-      /** @description Errors, warnings, or informational messages about this snapshot. */
-      messages?: components["schemas"]["Message"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedPlatformSchema
-     * @description Platform-level feed capability declaration. Platforms advertise that they consume feeds; the feed endpoint is business-specific, so no platform config is required.
-     */
-    FeedPlatformSchema: {
-      /** @description Entity version in YYYY-MM-DD format. */
-      version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
-      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
-      id?: string;
-      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
-      config?: {
-        [key: string]: unknown;
-      };
-      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
-      extends?:
-        | components["schemas"]["ReverseDomainName"]
-        | components["schemas"]["ReverseDomainName"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FeedResponseSchema
-     * @description Feed capability reference in feed documents.
-     */
-    FeedResponseSchema: {
-      /** @description Entity version in YYYY-MM-DD format. */
-      version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
-      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
-      id?: string;
-      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
-      config?: {
-        [key: string]: unknown;
-      };
-      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
-      extends?:
-        | components["schemas"]["ReverseDomainName"]
-        | components["schemas"]["ReverseDomainName"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * Fulfillment
      * @description Container for fulfillment methods and availability.
      */
@@ -2272,7 +1962,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2329,6 +2019,52 @@ export interface components {
       postal_code?: string;
       /** @description A reference to the destination (e.g. store, pickup location, saved address). */
       location?: string;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentDetailProduct
+     * @description A get_product detail product (carrying selected/options availability signals) whose variants are fulfillment-enriched. Used by get_product.
+     */
+    FulfillmentDetailProduct: {
+      /** @description Global ID (GID) uniquely identifying this product. */
+      id: string;
+      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
+      handle?: string;
+      /** @description Product title. */
+      title: string;
+      /** @description Product description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical product page URL.
+       */
+      url?: string;
+      /** @description Product categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Price range across all variants. */
+      price_range: components["schemas"]["PriceRange"];
+      /** @description List price range before discounts (for strikethrough display). */
+      list_price_range?: components["schemas"]["PriceRange"];
+      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Product options with availability signals relative to the effective selections. */
+      options?: ({
+        name: string;
+        values: components["schemas"]["DetailOptionValue"][];
+      } & {
+        [key: string]: unknown;
+      })[];
+      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
+      variants: components["schemas"]["FulfillmentVariant"][];
+      /** @description Aggregate product rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Product tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard product model. */
+      metadata?: Record<string, unknown>;
+      /** @description Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes. */
+      selected?: components["schemas"]["SelectedOption"][];
     } & {
       [key: string]: unknown;
     };
@@ -2404,6 +2140,114 @@ export interface components {
       id: string;
       /** @description ID of the selected fulfillment option for this group. */
       selected_option_id?: string | null;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentLookupProduct
+     * @description A lookup product whose variants are fulfillment-enriched, preserving input correlation. Used by lookup.
+     */
+    FulfillmentLookupProduct: {
+      /** @description Global ID (GID) uniquely identifying this product. */
+      id: string;
+      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
+      handle?: string;
+      /** @description Product title. */
+      title: string;
+      /** @description Product description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical product page URL.
+       */
+      url?: string;
+      /** @description Product categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Price range across all variants. */
+      price_range: components["schemas"]["PriceRange"];
+      /** @description List price range before discounts (for strikethrough display). */
+      list_price_range?: components["schemas"]["PriceRange"];
+      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Product options (Size, Color, etc.). */
+      options?: components["schemas"]["ProductOption"][];
+      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
+      variants: components["schemas"]["FulfillmentLookupVariant"][];
+      /** @description Aggregate product rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Product tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard product model. */
+      metadata?: Record<string, unknown>;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentLookupVariant
+     * @description A lookup variant (carrying input correlation) enriched with fulfillment.
+     */
+    FulfillmentLookupVariant: {
+      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
+      id: string;
+      /** @description Business-assigned identifier for inventory and fulfillment. */
+      sku?: string;
+      /** @description Industry-standard product identifiers for cross-reference and correlation. */
+      barcodes?: ({
+        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
+        type: string;
+        /** @description Barcode value. */
+        value: string;
+      } & {
+        [key: string]: unknown;
+      })[];
+      /** @description URL-safe variant handle/slug. */
+      handle?: string;
+      /** @description Variant display title (e.g., 'Blue / Large'). */
+      title: string;
+      /** @description Variant description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical variant page URL.
+       */
+      url?: string;
+      /** @description Variant categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
+      price: components["schemas"]["Price"];
+      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
+      quantity_unit?: components["schemas"]["QuantityUnit"];
+      /** @description List price before discounts (for strikethrough display). */
+      list_price?: components["schemas"]["Price"];
+      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
+      unit_price?: components["schemas"]["UnitPrice"];
+      /** @description Variant availability for purchase. */
+      availability?: components["schemas"]["Availability"];
+      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
+      options?: components["schemas"]["SelectedOption"][];
+      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Variant rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Variant tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard variant model. */
+      metadata?: Record<string, unknown>;
+      /**
+       * FulfillmentLookupVariantSeller
+       * @description Optional seller context for this variant.
+       */
+      seller?: {
+        /** @description Seller display name. */
+        name?: string;
+        /** @description Seller policy and information links. */
+        links?: components["schemas"]["Link"][];
+      } & {
+        [key: string]: unknown;
+      };
+      /** @description Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type. */
+      inputs: components["schemas"]["InputCorrelation"][];
+      fulfillment?: components["schemas"]["CatalogFulfillment"];
     } & {
       [key: string]: unknown;
     };
@@ -2539,7 +2383,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2554,10 +2398,10 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * FulfillmentPurchaseOptionsDetailProduct
-     * @description A product in a get_product response, extended with effective selections and availability signals on option values.
+     * FulfillmentProduct
+     * @description A catalog product whose variants are fulfillment-enriched. Used by search.
      */
-    FulfillmentPurchaseOptionsDetailProduct: {
+    FulfillmentProduct: {
       /** @description Global ID (GID) uniquely identifying this product. */
       id: string;
       /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
@@ -2575,245 +2419,20 @@ export interface components {
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
       price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options with availability signals relative to the effective selections. */
-      options?: ({
-        name: string;
-        values: components["schemas"]["DetailOptionValue"][];
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentPurchaseOptionsVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-      /** @description Effective option selections that anchor the featured variant and availability signals. Required when the product has configurable options; may be empty or omitted for products with no option axes. */
-      selected?: components["schemas"]["SelectedOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentPurchaseOptionsLookupProduct
-     * @description A product in the catalog with variants and options.
-     */
-    FulfillmentPurchaseOptionsLookupProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
+      /** @description List price range before discounts (for strikethrough display). */
       list_price_range?: components["schemas"]["PriceRange"];
       /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
       media?: components["schemas"]["Media"][];
       /** @description Product options (Size, Color, etc.). */
       options?: components["schemas"]["ProductOption"][];
       /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentPurchaseOptionsLookupVariant"][];
+      variants: components["schemas"]["FulfillmentVariant"][];
       /** @description Aggregate product rating. */
       rating?: components["schemas"]["Rating"];
       /** @description Product tags for categorization and search. */
       tags?: string[];
       /** @description Business-defined custom data extending the standard product model. */
       metadata?: Record<string, unknown>;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentPurchaseOptionsLookupVariant
-     * @description Variant with required correlation metadata for lookup responses.
-     */
-    FulfillmentPurchaseOptionsLookupVariant: {
-      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
-      id: string;
-      /** @description Business-assigned identifier for inventory and fulfillment. */
-      sku?: string;
-      /** @description Industry-standard product identifiers for cross-reference and correlation. */
-      barcodes?: ({
-        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
-        type: string;
-        /** @description Barcode value. */
-        value: string;
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description URL-safe variant handle/slug. */
-      handle?: string;
-      /** @description Variant display title (e.g., 'Blue / Large'). */
-      title: string;
-      /** @description Variant description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
-      /** @description Variant categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
-      price: components["schemas"]["Price"];
-      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
-      quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
-      list_price?: components["schemas"]["Price"];
-      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
-      unit_price?: components["schemas"]["UnitPrice"];
-      /** @description Variant availability for purchase. */
-      availability?: components["schemas"]["Availability"];
-      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
-      options?: components["schemas"]["SelectedOption"][];
-      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Variant rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Variant tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard variant model. */
-      metadata?: Record<string, unknown>;
-      /**
-       * FulfillmentPurchaseOptionsLookupVariantSeller
-       * @description Optional seller context for this variant.
-       */
-      seller?: {
-        /** @description Seller display name. */
-        name?: string;
-        /** @description Seller policy and information links. */
-        links?: components["schemas"]["Link"][];
-      } & {
-        [key: string]: unknown;
-      };
-      /** @description Which request identifiers resolved to this variant, and how. Each entry maps a request ID to its match type. */
-      inputs: components["schemas"]["InputCorrelation"][];
-      fulfillment?: components["schemas"]["CatalogFulfillment"];
-      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentPurchaseOptionsProduct
-     * @description A product in the catalog with variants and options.
-     */
-    FulfillmentPurchaseOptionsProduct: {
-      /** @description Global ID (GID) uniquely identifying this product. */
-      id: string;
-      /** @description URL-safe slug for SEO-friendly URLs (e.g., 'blue-runner-pro'). Use id for stable API references. */
-      handle?: string;
-      /** @description Product title. */
-      title: string;
-      /** @description Product description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
-      /** @description Product categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Price range across all variants. */
-      price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
-      list_price_range?: components["schemas"]["PriceRange"];
-      /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Product options (Size, Color, etc.). */
-      options?: components["schemas"]["ProductOption"][];
-      /** @description Purchasable variants of this product. First item is the featured variant for listings. */
-      variants: components["schemas"]["FulfillmentPurchaseOptionsVariant"][];
-      /** @description Aggregate product rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Product tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard product model. */
-      metadata?: Record<string, unknown>;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * FulfillmentPurchaseOptionsVariant
-     * @description A purchasable variant of a product with specific option selections.
-     */
-    FulfillmentPurchaseOptionsVariant: {
-      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
-      id: string;
-      /** @description Business-assigned identifier for inventory and fulfillment. */
-      sku?: string;
-      /** @description Industry-standard product identifiers for cross-reference and correlation. */
-      barcodes?: ({
-        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
-        type: string;
-        /** @description Barcode value. */
-        value: string;
-      } & {
-        [key: string]: unknown;
-      })[];
-      /** @description URL-safe variant handle/slug. */
-      handle?: string;
-      /** @description Variant display title (e.g., 'Blue / Large'). */
-      title: string;
-      /** @description Variant description in one or more formats. */
-      description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
-      /** @description Variant categories with optional taxonomy identifiers. */
-      categories?: components["schemas"]["Category"][];
-      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
-      price: components["schemas"]["Price"];
-      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
-      quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
-      list_price?: components["schemas"]["Price"];
-      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
-      unit_price?: components["schemas"]["UnitPrice"];
-      /** @description Variant availability for purchase. */
-      availability?: components["schemas"]["Availability"];
-      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
-      options?: components["schemas"]["SelectedOption"][];
-      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
-      media?: components["schemas"]["Media"][];
-      /** @description Variant rating. */
-      rating?: components["schemas"]["Rating"];
-      /** @description Variant tags for categorization and search. */
-      tags?: string[];
-      /** @description Business-defined custom data extending the standard variant model. */
-      metadata?: Record<string, unknown>;
-      /**
-       * FulfillmentPurchaseOptionsVariantSeller
-       * @description Optional seller context for this variant.
-       */
-      seller?: {
-        /** @description Seller display name. */
-        name?: string;
-        /** @description Seller policy and information links. */
-        links?: components["schemas"]["Link"][];
-      } & {
-        [key: string]: unknown;
-      };
-      fulfillment?: components["schemas"]["CatalogFulfillment"];
-      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
     } & {
       [key: string]: unknown;
     };
@@ -2839,6 +2458,73 @@ export interface components {
     FulfillmentUpdateRequest: {
       /** @description Fulfillment methods for cart items. */
       methods?: components["schemas"]["FulfillmentMethodUpdateRequest"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FulfillmentVariant
+     * @description A catalog variant with fulfillment.
+     */
+    FulfillmentVariant: {
+      /** @description Global ID (GID) uniquely identifying this variant. Used as item.id in checkout. */
+      id: string;
+      /** @description Business-assigned identifier for inventory and fulfillment. */
+      sku?: string;
+      /** @description Industry-standard product identifiers for cross-reference and correlation. */
+      barcodes?: ({
+        /** @description Barcode standard. Well-known values: UPC, EAN, ISBN, GTIN, JAN. */
+        type: string;
+        /** @description Barcode value. */
+        value: string;
+      } & {
+        [key: string]: unknown;
+      })[];
+      /** @description URL-safe variant handle/slug. */
+      handle?: string;
+      /** @description Variant display title (e.g., 'Blue / Large'). */
+      title: string;
+      /** @description Variant description in one or more formats. */
+      description: components["schemas"]["Description"];
+      /**
+       * Format: uri
+       * @description Canonical variant page URL.
+       */
+      url?: string;
+      /** @description Variant categories with optional taxonomy identifiers. */
+      categories?: components["schemas"]["Category"][];
+      /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
+      price: components["schemas"]["Price"];
+      /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
+      quantity_unit?: components["schemas"]["QuantityUnit"];
+      /** @description List price before discounts (for strikethrough display). */
+      list_price?: components["schemas"]["Price"];
+      /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
+      unit_price?: components["schemas"]["UnitPrice"];
+      /** @description Variant availability for purchase. */
+      availability?: components["schemas"]["Availability"];
+      /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
+      options?: components["schemas"]["SelectedOption"][];
+      /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
+      media?: components["schemas"]["Media"][];
+      /** @description Variant rating. */
+      rating?: components["schemas"]["Rating"];
+      /** @description Variant tags for categorization and search. */
+      tags?: string[];
+      /** @description Business-defined custom data extending the standard variant model. */
+      metadata?: Record<string, unknown>;
+      /**
+       * FulfillmentVariantSeller
+       * @description Optional seller context for this variant.
+       */
+      seller?: {
+        /** @description Seller display name. */
+        name?: string;
+        /** @description Seller policy and information links. */
+        links?: components["schemas"]["Link"][];
+      } & {
+        [key: string]: unknown;
+      };
+      fulfillment?: components["schemas"]["CatalogFulfillment"];
     } & {
       [key: string]: unknown;
     };
@@ -2873,7 +2559,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2915,7 +2601,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2998,8 +2684,6 @@ export interface components {
       title: string;
       /** @description Unit price in ISO 4217 minor units. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. */
       price: components["schemas"]["Amount"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. On an Order, this is the value captured at Checkout. */
-      list_price?: components["schemas"]["Amount"];
       /** @description Sale basis this item's `quantity` is denominated in. On an authoritative Business response, absence encodes the default `each` machine identity (`C62`, 0); the Business MUST include this descriptor for every non-`each` response. On Platform requests, omission makes no assertion: the Business interprets `quantity` using the item's authoritative sale basis. If the Platform includes this descriptor, it asserts the unit-descriptor machine identity. The Business MUST compare that machine identity (`unit`, effective `scale`), ignore `display_text` and `increment`, and resolve a mismatch by conversion surfaced as a visible line revision with a warning, or by rejection with a recoverable business outcome; silent reinterpretation is forbidden. An explicit `C62` descriptor at effective scale 0 matches an authoritative basis represented by an absent descriptor. */
       quantity_unit?: components["schemas"]["QuantityUnit"];
       /** @description Pricing basis for this item. On an authoritative Business response, the Business MUST include `unit_price` on every line whose pricing basis differs from its sale basis (for example, priced per pound but sold per `each`); presence on a line marks the rate as transactional rather than display-only. When the pricing basis is the sale basis, `item.price` fully denominates the charge and this field MAY be omitted. */
@@ -3160,10 +2844,6 @@ export interface components {
       totals: components["schemas"]["Total"][];
       /** @description Parent line item identifier for any nested structures. */
       parent_id?: string;
-      /** @description The ways this line's variant can be bought, priced for this cart or checkout. The selected option's price is the line's `item.price`; the others are indicative. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
-      /** @description ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning. */
-      selected_purchase_option_id?: string;
     } & {
       [key: string]: unknown;
     };
@@ -3175,8 +2855,6 @@ export interface components {
       item: components["schemas"]["ItemCreateRequest"];
       /** @description Always an integer step count. On Platform requests, steps use the item's Business-authoritative sale basis; omitting `item.quantity_unit` makes no assertion and does not imply `each`. On Business responses, `item.quantity_unit` describes the basis; if absent, it encodes the `each` machine identity (`C62`, 0) and `quantity` counts whole items. */
       quantity: number;
-      /** @description ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning. */
-      selected_purchase_option_id?: string;
     } & {
       [key: string]: unknown;
     };
@@ -3191,8 +2869,6 @@ export interface components {
       quantity: number;
       /** @description Parent line item identifier for any nested structures. */
       parent_id?: string;
-      /** @description ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning. */
-      selected_purchase_option_id?: string;
     } & {
       [key: string]: unknown;
     };
@@ -3237,8 +2913,6 @@ export interface components {
       name: string;
       /** @description Physical address of the location. */
       address?: components["schemas"]["PostalAddress"];
-      /** @description Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation. */
-      media?: components["schemas"]["Media"][];
       /** @description Geographic coordinates for the location. */
       geo?: components["schemas"]["Geo"];
       /** @description Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching. */
@@ -3270,8 +2944,6 @@ export interface components {
       name: string;
       /** @description Physical address of the location. */
       address?: components["schemas"]["PostalAddress"];
-      /** @description Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation. */
-      media?: components["schemas"]["Media"][];
     } & {
       [key: string]: unknown;
     };
@@ -3421,8 +3093,6 @@ export interface components {
       name: string;
       /** @description Physical address of the location. */
       address?: components["schemas"]["PostalAddress"];
-      /** @description Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation. */
-      media?: components["schemas"]["Media"][];
     } & {
       [key: string]: unknown;
     };
@@ -3437,8 +3107,6 @@ export interface components {
       name: string;
       /** @description Physical address of the location. */
       address?: components["schemas"]["PostalAddress"];
-      /** @description Location media assets (e.g., images, logos, hero banners). First item is the featured media for presentation. */
-      media?: components["schemas"]["Media"][];
       /** @description Geographic coordinates for the location. */
       geo?: components["schemas"]["Geo"];
       /** @description Static features, services, or capabilities of the Location, keyed by reverse-domain amenity identifier. Each value provides a buyer-facing description; the key alone defines amenity identity and filter matching. */
@@ -3496,7 +3164,7 @@ export interface components {
       price: components["schemas"]["Price"];
       /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
       quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
+      /** @description List price before discounts (for strikethrough display). */
       list_price?: components["schemas"]["Price"];
       /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
       unit_price?: components["schemas"]["UnitPrice"];
@@ -4253,8 +3921,6 @@ export interface components {
       status: "processing" | "partial" | "fulfilled" | "removed";
       /** @description Parent line item identifier for any nested structures. */
       parent_id?: string;
-      /** @description The purchase option selected for this line, as it stood at checkout: a historical record, unchanged if the catalog option later changes, whose `id` need not still resolve. Its `price` is the line's `item.price`; its `schedules` are the recurring orders agreed to. Absent when the variant carried none. */
-      purchase_option?: components["schemas"]["PurchaseOption"];
     } & {
       [key: string]: unknown;
     };
@@ -4421,7 +4087,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4449,7 +4115,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4477,7 +4143,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4505,7 +4171,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4585,7 +4251,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4641,7 +4307,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4684,7 +4350,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4714,7 +4380,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4808,26 +4474,9 @@ export interface components {
      * Policy
      * @description A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
      */
-    Policy:
-      | components["schemas"]["ReturnPolicy"]
-      | components["schemas"]["SubscriptionPolicy"]
-      | components["schemas"]["PolicyBase"];
-    /**
-     * PolicyBase
-     * @description A durable business rule about the items in a response — return/refund terms, warranty, and the like — at the time of purchase. Every policy carries a `type` (an open reverse-DNS vocabulary) and a `description` so a platform can present it without understanding its type-specific fields; type-specific fields (gated by `type`) add structured context for platforms that model that type. Policies are reference data; the obligation to display a term to the buyer is carried by a `messages[]` warning whose `code` equals the policy `type` — see the Policies section of the specification.
-     */
-    PolicyBase: {
-      /**
-       * @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-       * @example dev.ucp.shopping.checkout
-       * @example dev.ucp.common.identity_linking
-       * @example com.example.loyalty_gold
-       * @example com.example-shop.checkout
-       * @example com.2example.cart
-       * @example uk.co.example-shop.checkout
-       * @example xn--p1ai.example.checkout
-       */
-      type: string;
+    Policy: {
+      /** @description Policy type discriminator. Open reverse-DNS vocabulary. Well-known values: `dev.ucp.shopping.policy.return` (return terms), `dev.ucp.shopping.policy.warranty` (warranty terms). Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values. */
+      type: components["schemas"]["ReverseDomainName"];
       /** @description Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section). */
       description: components["schemas"]["Description"];
       /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
@@ -4921,7 +4570,7 @@ export interface components {
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
       price_range: components["schemas"]["PriceRange"];
-      /** @description Range of variant `list_price` values across all variants; see `variant.list_price`. The range MUST use the same currency as `price_range`. */
+      /** @description List price range before discounts (for strikethrough display). */
       list_price_range?: components["schemas"]["PriceRange"];
       /** @description Product media (images, videos, 3D models). First item is the featured media for listings. */
       media?: components["schemas"]["Media"][];
@@ -5012,24 +4661,6 @@ export interface components {
     ProviderBase: {
       /** @description Provider mechanism discriminator. 'oauth2' for OAuth 2.0 / OIDC authorization servers. Additional values MAY be defined by future versions; the value is an open string, not a closed enum, so unrecognized types remain valid and are filtered at runtime. */
       type: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * PurchaseOption
-     * @description One way to buy a variant: once, or as a subscription. The Business lists the options it sells; the Platform selects one by `id`.
-     */
-    PurchaseOption: {
-      /** @description Opaque identifier, sent back as `selected_purchase_option_id`. */
-      id: string;
-      /** @description Short label distinguishing this option from its siblings (e.g. 'One-time', 'Subscribe & save 15%'). */
-      title: string;
-      /** @description Supplementary buyer-facing context for the title, describing the way of buying (e.g. 'A fresh bag every month, 15% off'). Terms belong to the policy and amounts to `schedules`. */
-      description?: components["schemas"]["Description"];
-      /** @description What one unit costs in the current purchase under this option, before quantity, taxes, fees, and fulfillment. `0` means genuinely free. Recurring orders are stated in `schedules`. */
-      price: components["schemas"]["Price"];
-      /** @description The recurring orders that follow the current purchase, as consecutive schedules in the order they take effect. Present only on an option that results in recurring orders; binding once selected on a cart or checkout line. */
-      schedules?: components["schemas"]["SubscriptionSchedule"][];
     } & {
       [key: string]: unknown;
     };
@@ -5137,35 +4768,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * ResponseBookingSchema
-     * @description UCP metadata for booking responses.
-     */
-    ResponseBookingSchema: {
-      version: components["schemas"]["Version"];
-      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
-      map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
-      /** @description Service registry keyed by reverse-domain name. */
-      services?: {
-        [key: string]: components["schemas"]["ServiceResponseSchema"][];
-      };
-      /** @description Capability registry keyed by reverse-domain name. */
-      capabilities?: {
-        [key: string]: components["schemas"]["CapabilityResponseSchema"][];
-      };
-      /** @description Payment handler registry keyed by reverse-domain name. */
-      payment_handlers: {
-        [key: string]: components["schemas"]["PaymentHandlerResponseSchema"][];
-      };
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * ResponseCartSchema
      * @description UCP metadata for cart responses. No payment handlers needed pre-checkout.
      */
@@ -5253,35 +4855,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * ResponseFeedSchema
-     * @description UCP metadata for feed list and manifest documents.
-     */
-    ResponseFeedSchema: {
-      version: components["schemas"]["Version"];
-      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
-      map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
-      /** @description Service registry keyed by reverse-domain name. */
-      services?: {
-        [key: string]: components["schemas"]["ServiceBase"][];
-      };
-      /** @description Capability registry keyed by reverse-domain name. */
-      capabilities?: {
-        [key: string]: components["schemas"]["CapabilityResponseSchema"][];
-      };
-      /** @description Payment handler registry keyed by reverse-domain name. */
-      payment_handlers?: {
-        [key: string]: components["schemas"]["PaymentHandlerBase"][];
-      };
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * ResponseLocationSchema
      * @description UCP metadata for location responses.
      */
@@ -5336,79 +4909,6 @@ export interface components {
       payment_handlers?: {
         [key: string]: components["schemas"]["PaymentHandlerBase"][];
       };
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * ReturnBody
-     * @description Return terms for a `dev.ucp.shopping.policy.return` policy.
-     */
-    ReturnBody: {
-      /** @description Structured return eligibility statement. Omitted means eligibility is not stated structurally, not that returns are unlimited or not accepted. When `type` is `not_accepted`, the business's return policy does not accept returns of the covered items, and `supported_resolutions`, `methods`, and `fees` MUST be omitted. */
-      eligibility?: components["schemas"]["ReturnEligibility"];
-      /** @description Return outcomes guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `original_payment_method`, `store_credit`, `gift_card`, `exchange`, `replacement`. */
-      supported_resolutions?: string[];
-      /** @description Return channels guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `in_store`, `by_mail`, `kiosk`. Omit when channels are not stated structurally. */
-      methods?: string[];
-      /** @description Estimated maximum charges on a return, each typed by what it is for and optionally scoped to channels; not an exhaustive list. Omitted means fees are not stated structurally, not that none are charged. */
-      fees?: components["schemas"]["Fee"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * ReturnEligibility
-     * @description An open return eligibility statement. `window` states a guaranteed minimum period after an anchor event and, once resolved, the instant it ends; expiration does not signal non-returnability. `unlimited` states no time restriction, not unconditional eligibility. `not_accepted` states that the business's return policy does not accept returns of the covered items; it does not describe remedies under applicable law or third-party guarantees. Unknown types establish no eligibility inference; consumers may use the base policy's `description`.
-     */
-    ReturnEligibility: ({
-      /** @description Eligibility kind. Well-known values: `window`, `unlimited`, `not_accepted`. Unknown values establish no eligibility inference. */
-      type: string;
-      /** @description Length of the return window after the `anchor` event. It states the term for presentation; the Business resolves the deadline as `expires_at`. */
-      duration?: components["schemas"]["Duration"];
-      /** @description Event the window is measured from. Well-known values: `purchased`, `fulfilled`, `delivered`. */
-      anchor?: string;
-      /**
-       * Format: date-time
-       * @description RFC 3339 instant at which the window ends, resolved by the Business once the `anchor` event has occurred (e.g., on an order after delivery). When covered quantities reach the anchor at different times, it states the earliest of their deadlines. An otherwise eligible return requested no later than this instant is accepted.
-       */
-      expires_at?: string;
-    } & {
-      [key: string]: unknown;
-    }) &
-      (unknown & unknown & unknown);
-    /**
-     * ReturnPolicy
-     * @description A return policy statement with type `dev.ucp.shopping.policy.return`.
-     */
-    ReturnPolicy: {
-      /**
-       * @description Policy type discriminator. Open reverse-DNS vocabulary. See specification documentation for the registry of well-known policy types. Businesses MAY define custom types in their own domain (e.g., `com.example.policy.price_match`). Platforms MUST tolerate unknown values.
-       * @example dev.ucp.shopping.checkout
-       * @example dev.ucp.common.identity_linking
-       * @example com.example.loyalty_gold
-       * @example com.example-shop.checkout
-       * @example com.2example.cart
-       * @example uk.co.example-shop.checkout
-       * @example xn--p1ai.example.checkout
-       * @constant
-       */
-      type: "dev.ucp.shopping.policy.return";
-      /** @description Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section). */
-      description: components["schemas"]["Description"];
-      /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
-      applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
-      /** @description Structured return eligibility statement. Omitted means eligibility is not stated structurally, not that returns are unlimited or not accepted. When `type` is `not_accepted`, the business's return policy does not accept returns of the covered items, and `supported_resolutions`, `methods`, and `fees` MUST be omitted. */
-      eligibility?: components["schemas"]["ReturnEligibility"];
-      /** @description Return outcomes guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `original_payment_method`, `store_credit`, `gift_card`, `exchange`, `replacement`. */
-      supported_resolutions?: string[];
-      /** @description Return channels guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `in_store`, `by_mail`, `kiosk`. Omit when channels are not stated structurally. */
-      methods?: string[];
-      /** @description Estimated maximum charges on a return, each typed by what it is for and optionally scoped to channels; not an exhaustive list. Omitted means fees are not stated structurally, not that none are charged. */
-      fees?: components["schemas"]["Fee"][];
     } & {
       [key: string]: unknown;
     };
@@ -5520,7 +5020,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5557,7 +5057,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5590,7 +5090,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5623,7 +5123,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5656,7 +5156,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5692,7 +5192,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5725,7 +5225,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5758,7 +5258,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5791,7 +5291,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5829,7 +5329,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5862,7 +5362,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5895,7 +5395,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5928,7 +5428,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
+           * @description URL to JSON Schema defining this entity's structure and payloads.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -6131,59 +5631,6 @@ export interface components {
      */
     SignedAmount: number;
     /**
-     * SubscriptionPolicy
-     * @description A policy of type `dev.ucp.shopping.policy.subscription`: the terms of the recurring orders a line results in — until when, how the buyer cancels, and where they manage it. Targets the line items it governs. Adds no fields to the base policy.
-     */
-    SubscriptionPolicy: {
-      /**
-       * @description Policy discriminator for subscription terms.
-       * @example dev.ucp.shopping.checkout
-       * @example dev.ucp.common.identity_linking
-       * @example com.example.loyalty_gold
-       * @example com.example-shop.checkout
-       * @example com.2example.cart
-       * @example uk.co.example-shop.checkout
-       * @example xn--p1ai.example.checkout
-       * @constant
-       */
-      type: "dev.ucp.shopping.policy.subscription";
-      /** @description Human-readable policy summary in one or more formats (plain, markdown, html). Required on every policy so a platform can present it without understanding any type-specific fields. This is not the buyer-facing disclosure — display is compelled by a `messages[]` warning (see the Policies section). */
-      description: components["schemas"]["Description"];
-      /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
-      applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
-     * SubscriptionSchedule
-     * @description One run of recurring orders on one set of terms: a buyer-facing `description`, each order's `totals`, an optional stated regular `interval`, and when the run starts and ends.
-     */
-    SubscriptionSchedule: {
-      /** @description Complete buyer-facing statement of this run: what each order costs, how often, from when, and until when. Sufficient on its own; a Platform can render it verbatim. */
-      description: components["schemas"]["Description"];
-      /** @description Breakdown of each recurring order, as a line item's `totals`, with exactly one `total` entry. Per unit on a catalog variant; for the line at its quantity on a cart or checkout. Before taxes, fulfillment, and fees unless the Business can state them. */
-      totals: components["schemas"]["Total"][];
-      /** @description Stated regular cadence of recurring orders in this run (e.g., `P30D`, `P1M`, `P2W`), agreeing with `description`. Omitted when cadence is not structurally stated; omission does not mean no recurrence. This is not an execution rule or a generator of order dates; the Business owns calendar arithmetic. */
-      interval?: components["schemas"]["Duration"];
-      /**
-       * Format: date-time
-       * @description RFC 3339 date-time when the first order under this schedule is placed. Supplementary to `description`; omitted where the Business cannot yet determine it.
-       */
-      starts_at?: string;
-      /**
-       * Format: date-time
-       * @description RFC 3339 date-time after which no order is placed under this schedule, before the next schedule's `starts_at`. On the last schedule it marks a subscription that ends on its own; omitted there, the orders continue until the buyer cancels.
-       */
-      ends_at?: string;
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * Success
      * @description UCP metadata with status 'success'. Use for response branches that carry the expected payload.
      */
@@ -6359,7 +5806,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to the machine-readable definition for this entity.
+       * @description URL to JSON Schema defining this entity's structure and payloads.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -6549,7 +5996,7 @@ export interface components {
       price: components["schemas"]["Price"];
       /** @description Sale basis this variant's `quantity` is denominated in. The default sale basis is `each`, whose machine identity is (`C62`, 0); `C62` is the UN/CEFACT Rec20 code for one/each. An absent catalog descriptor encodes that default. An `increment` advertises the ordering granularity in steps (for example, `scale` 2 with `increment` 25 sells in 0.25-unit multiples). */
       quantity_unit?: components["schemas"]["QuantityUnit"];
-      /** @description Reference price for comparison display, typically shown as a strikethrough next to `price`, and denominated like `price`. It is not charged and is never part of `totals`; the gap against `price` is a comparison, not a discount. The Business chooses what it is measured against (for example, the price typically charged over a preceding period, or the manufacturer's suggested retail price); what is permitted varies by jurisdiction. `list_price.currency` MUST equal `price.currency`. */
+      /** @description List price before discounts (for strikethrough display). */
       list_price?: components["schemas"]["Price"];
       /** @description Price per standard unit of measurement, for shelf-style comparison display. MAY be omitted when unit pricing does not apply. */
       unit_price?: components["schemas"]["UnitPrice"];
@@ -6581,16 +6028,6 @@ export interface components {
       [key: string]: unknown;
     };
     /**
-     * VariantPurchaseOptions
-     * @description The purchase option fields added to a catalog variant.
-     */
-    VariantPurchaseOptions: {
-      /** @description The ways this variant can be bought, in the Business's order of preference. The first is the default, and the variant's `price` is its `price`. Absent when the variant is bought the ordinary way. */
-      purchase_options?: components["schemas"]["PurchaseOption"][];
-    } & {
-      [key: string]: unknown;
-    };
-    /**
      * Version
      * @description Version identifier in YYYY-MM-DD format.
      */
@@ -6614,8 +6051,6 @@ export interface components {
      * @example prop65
      * @example fulfillment_changed
      * @example payment_term_changed
-     * @example purchase_option_changed
-     * @example totals_changed
      * @example age_restricted
      */
     WarningCode: string;
@@ -6718,8 +6153,6 @@ export type CardPaymentInstrument =
 export type Cart = components["schemas"]["Cart"];
 export type CartCreateRequest = components["schemas"]["CartCreateRequest"];
 export type CartUpdateRequest = components["schemas"]["CartUpdateRequest"];
-export type CatalogFeedManifest = components["schemas"]["CatalogFeedManifest"];
-export type CatalogFeedRecord = components["schemas"]["CatalogFeedRecord"];
 export type CatalogFulfillment = components["schemas"]["CatalogFulfillment"];
 export type CatalogFulfillmentMethod =
   components["schemas"]["CatalogFulfillmentMethod"];
@@ -6772,7 +6205,6 @@ export type ContentPart = components["schemas"]["ContentPart"];
 export type Context = components["schemas"]["Context"];
 export type Conversation = components["schemas"]["Conversation"];
 export type DailyHour = components["schemas"]["DailyHour"];
-export type DateInterval = components["schemas"]["DateInterval"];
 export type Description = components["schemas"]["Description"];
 export type DetailOptionValue = components["schemas"]["DetailOptionValue"];
 export type DetailProduct = components["schemas"]["DetailProduct"];
@@ -6781,7 +6213,6 @@ export type DiscountsObjectCreateRequest =
   components["schemas"]["DiscountsObjectCreateRequest"];
 export type DiscountsObjectUpdateRequest =
   components["schemas"]["DiscountsObjectUpdateRequest"];
-export type Duration = components["schemas"]["Duration"];
 export type EarningBreakdown = components["schemas"]["EarningBreakdown"];
 export type EarningForecast = components["schemas"]["EarningForecast"];
 export type EmbeddedConfig = components["schemas"]["EmbeddedConfig"];
@@ -6797,16 +6228,6 @@ export type ErrorResponse = components["schemas"]["ErrorResponse"];
 export type ExceptionHour = components["schemas"]["ExceptionHour"];
 export type Expectation = components["schemas"]["Expectation"];
 export type Extension = components["schemas"]["Extension"];
-export type Fee = components["schemas"]["Fee"];
-export type Feed = components["schemas"]["Feed"];
-export type FeedBusinessSchema = components["schemas"]["FeedBusinessSchema"];
-export type FeedConfig = components["schemas"]["FeedConfig"];
-export type FeedEndpoint = components["schemas"]["FeedEndpoint"];
-export type FeedFile = components["schemas"]["FeedFile"];
-export type FeedList = components["schemas"]["FeedList"];
-export type FeedManifest = components["schemas"]["FeedManifest"];
-export type FeedPlatformSchema = components["schemas"]["FeedPlatformSchema"];
-export type FeedResponseSchema = components["schemas"]["FeedResponseSchema"];
 export type Fulfillment = components["schemas"]["Fulfillment"];
 export type FulfillmentAvailableMethod =
   components["schemas"]["FulfillmentAvailableMethod"];
@@ -6820,12 +6241,18 @@ export type FulfillmentDestinationBase =
   components["schemas"]["FulfillmentDestinationBase"];
 export type FulfillmentDestinationFilter =
   components["schemas"]["FulfillmentDestinationFilter"];
+export type FulfillmentDetailProduct =
+  components["schemas"]["FulfillmentDetailProduct"];
 export type FulfillmentEvent = components["schemas"]["FulfillmentEvent"];
 export type FulfillmentGroup = components["schemas"]["FulfillmentGroup"];
 export type FulfillmentGroupCreateRequest =
   components["schemas"]["FulfillmentGroupCreateRequest"];
 export type FulfillmentGroupUpdateRequest =
   components["schemas"]["FulfillmentGroupUpdateRequest"];
+export type FulfillmentLookupProduct =
+  components["schemas"]["FulfillmentLookupProduct"];
+export type FulfillmentLookupVariant =
+  components["schemas"]["FulfillmentLookupVariant"];
 export type FulfillmentMethod = components["schemas"]["FulfillmentMethod"];
 export type FulfillmentMethodBase =
   components["schemas"]["FulfillmentMethodBase"];
@@ -6842,20 +6269,12 @@ export type FulfillmentOptionBase =
   components["schemas"]["FulfillmentOptionBase"];
 export type FulfillmentPlatformSchema =
   components["schemas"]["FulfillmentPlatformSchema"];
-export type FulfillmentPurchaseOptionsDetailProduct =
-  components["schemas"]["FulfillmentPurchaseOptionsDetailProduct"];
-export type FulfillmentPurchaseOptionsLookupProduct =
-  components["schemas"]["FulfillmentPurchaseOptionsLookupProduct"];
-export type FulfillmentPurchaseOptionsLookupVariant =
-  components["schemas"]["FulfillmentPurchaseOptionsLookupVariant"];
-export type FulfillmentPurchaseOptionsProduct =
-  components["schemas"]["FulfillmentPurchaseOptionsProduct"];
-export type FulfillmentPurchaseOptionsVariant =
-  components["schemas"]["FulfillmentPurchaseOptionsVariant"];
+export type FulfillmentProduct = components["schemas"]["FulfillmentProduct"];
 export type FulfillmentSearchFilters =
   components["schemas"]["FulfillmentSearchFilters"];
 export type FulfillmentUpdateRequest =
   components["schemas"]["FulfillmentUpdateRequest"];
+export type FulfillmentVariant = components["schemas"]["FulfillmentVariant"];
 export type Geo = components["schemas"]["Geo"];
 export type Id = components["schemas"]["Id"];
 export type IdentityLinkingBusinessSchema =
@@ -6979,7 +6398,6 @@ export type PickupMethodUpdateRequest =
 export type PlatformFulfillmentConfig =
   components["schemas"]["PlatformFulfillmentConfig"];
 export type Policy = components["schemas"]["Policy"];
-export type PolicyBase = components["schemas"]["PolicyBase"];
 export type PostalAddress = components["schemas"]["PostalAddress"];
 export type Price = components["schemas"]["Price"];
 export type PriceFilter = components["schemas"]["PriceFilter"];
@@ -6994,26 +6412,19 @@ export type ProfilePlatformSchema =
   components["schemas"]["ProfilePlatformSchema"];
 export type Provider = components["schemas"]["Provider"];
 export type ProviderBase = components["schemas"]["ProviderBase"];
-export type PurchaseOption = components["schemas"]["PurchaseOption"];
 export type QuantityUnit = components["schemas"]["QuantityUnit"];
 export type Rating = components["schemas"]["Rating"];
 export type RequestConstraints = components["schemas"]["RequestConstraints"];
 export type Requires = components["schemas"]["Requires"];
 export type ResponseAskSchema = components["schemas"]["ResponseAskSchema"];
-export type ResponseBookingSchema =
-  components["schemas"]["ResponseBookingSchema"];
 export type ResponseCartSchema = components["schemas"]["ResponseCartSchema"];
 export type ResponseCatalogSchema =
   components["schemas"]["ResponseCatalogSchema"];
 export type ResponseCheckoutSchema =
   components["schemas"]["ResponseCheckoutSchema"];
-export type ResponseFeedSchema = components["schemas"]["ResponseFeedSchema"];
 export type ResponseLocationSchema =
   components["schemas"]["ResponseLocationSchema"];
 export type ResponseOrderSchema = components["schemas"]["ResponseOrderSchema"];
-export type ReturnBody = components["schemas"]["ReturnBody"];
-export type ReturnEligibility = components["schemas"]["ReturnEligibility"];
-export type ReturnPolicy = components["schemas"]["ReturnPolicy"];
 export type ReverseDomainName = components["schemas"]["ReverseDomainName"];
 export type RewardAmount = components["schemas"]["RewardAmount"];
 export type RewardCurrency = components["schemas"]["RewardCurrency"];
@@ -7042,9 +6453,6 @@ export type ShippingMethodUpdateRequest =
   components["schemas"]["ShippingMethodUpdateRequest"];
 export type Signals = components["schemas"]["Signals"];
 export type SignedAmount = components["schemas"]["SignedAmount"];
-export type SubscriptionPolicy = components["schemas"]["SubscriptionPolicy"];
-export type SubscriptionSchedule =
-  components["schemas"]["SubscriptionSchedule"];
 export type Success = components["schemas"]["Success"];
 export type TimeInterval = components["schemas"]["TimeInterval"];
 export type TokenCredential = components["schemas"]["TokenCredential"];
@@ -7060,8 +6468,6 @@ export type Unit = components["schemas"]["Unit"];
 export type UnitPrice = components["schemas"]["UnitPrice"];
 export type ValueConstraint = components["schemas"]["ValueConstraint"];
 export type Variant = components["schemas"]["Variant"];
-export type VariantPurchaseOptions =
-  components["schemas"]["VariantPurchaseOptions"];
 export type Version = components["schemas"]["Version"];
 export type VersionConstraint = components["schemas"]["VersionConstraint"];
 export type WarningCode = components["schemas"]["WarningCode"];
