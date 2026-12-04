@@ -117,20 +117,16 @@ jobs:
 
           {
             echo "YYYYMMDD=${YYYYMMDD}"
-            echo "EXPECTED_VERSION=${EXPECTED_VERSION}"
             echo "RELEASE_DIST_TAG=release-${SPEC_DATE}"
           } >> "$GITHUB_ENV"
 
       - name: Publish to NPM
         env:
           YYYYMMDD: ${{ env.YYYYMMDD }}
-          EXPECTED_VERSION: ${{ env.EXPECTED_VERSION }}
           RELEASE_DIST_TAG: ${{ env.RELEASE_DIST_TAG }}
         run: |
           set -euo pipefail
           die() { echo "::error::$*"; exit 1; }
-
-          npm install -g --ignore-scripts "npm@^11.21.0"
 
           NPM_ERR="$(mktemp)"
           trap 'rm -f "$NPM_ERR"' EXIT
@@ -153,8 +149,6 @@ jobs:
 
           if (( 10#$YYYYMMDD >= 10#$LATEST_EPOCH )); then
             npm publish --provenance --access public --tag latest
-            npm dist-tag add "@ucp-js/sdk@${EXPECTED_VERSION}" "$RELEASE_DIST_TAG" || \
-              echo "::warning::Unable to attach secondary dist-tag ${RELEASE_DIST_TAG}; verify 'Allow npm dist-tag' is enabled on npmjs.com Trusted Publisher"
           else
             npm publish --provenance --access public --tag "$RELEASE_DIST_TAG"
           fi
