@@ -798,7 +798,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -828,7 +828,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -858,7 +858,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -888,7 +888,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -1078,6 +1078,52 @@ export interface components {
     } & {
       [key: string]: unknown;
     };
+    /**
+     * CatalogFeedManifest
+     * @description Feed manifest whose records are catalog Products. Adds `filters` to the manifest, using the Catalog Search filter vocabulary.
+     */
+    CatalogFeedManifest: {
+      /** @description Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response. */
+      ucp: components["schemas"]["ResponseFeedSchema"];
+      /** @description The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document. */
+      id: string;
+      /**
+       * @description Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
+       * @example dev.ucp.shopping.catalog.jsonl
+       * @example dev.ucp.shopping.catalog.parquet
+       * @example com.example.provider.feed.tsv
+       */
+      format: components["schemas"]["ReverseDomainName"];
+      /** @description Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
+      context: components["schemas"]["Context"];
+      /** @description Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. */
+      extends?: string | string[];
+      /**
+       * Format: date-time
+       * @description Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
+       */
+      generated_at: string;
+      /**
+       * Format: date-time
+       * @description Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
+       */
+      expires_at: string;
+      /** @description Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete. */
+      files: components["schemas"]["FeedFile"][];
+      /** @description Links to terms and policies governing the Platform's use of this snapshot's records. */
+      links?: components["schemas"]["Link"][];
+      /** @description Errors, warnings, or informational messages about this snapshot. */
+      messages?: components["schemas"]["Message"][];
+      /** @description Row-inclusion predicates the Business applied when generating this snapshot, using the same names and semantics as Catalog Search filters. Absent means no filter was applied. */
+      filters?: components["schemas"]["SearchFilters"];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * CatalogFeedRecord
+     * @description Catalog Product with nested Variants.
+     */
+    CatalogFeedRecord: components["schemas"]["Product"];
     /**
      * CatalogFulfillment
      * @description How a catalog variant can be fulfilled. Mirrors checkout `fulfillment`.
@@ -1979,6 +2025,212 @@ export interface components {
     }) &
       (unknown & unknown & unknown);
     /**
+     * Feed
+     * @description A feed list entry: the Business's advertisement of one feed and a pointer to its current snapshot. The entry is for discovery; the manifest is authoritative.
+     */
+    Feed: {
+      /** @description Business-assigned, stable identifier for the feed. Opaque to Platforms; unique within the Business's feed list. Identifies the feed across snapshots: `generated_at` advances, `id` does not. */
+      id: string;
+      /** @description The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
+      context: components["schemas"]["Context"];
+      /**
+       * @description Copy of the referenced manifest's namespaced format identifier. Allows Platforms to skip unsupported formats before fetching the manifest.
+       * @example dev.ucp.shopping.catalog.jsonl
+       * @example dev.ucp.shopping.catalog.parquet
+       * @example com.example.provider.feed.tsv
+       */
+      format: components["schemas"]["ReverseDomainName"];
+      /**
+       * Format: duration
+       * @description Expected cadence between snapshots as an ISO 8601 duration (RFC 3339 Appendix A), e.g. `P1D`, `PT2H`. A positive duration. Advisory: it states the Business's intent, not a guarantee. Platforms are expected to poll no more often than the shortest interval among the feeds they consume unless the Business agrees otherwise.
+       */
+      interval: string;
+      /**
+       * Format: date-time
+       * @description Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest.
+       */
+      generated_at: string;
+      /**
+       * Format: uri
+       * @description Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
+       */
+      manifest: string;
+      /** @description `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone. */
+      extends?: string | string[];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedBusinessSchema
+     * @description Business declaration for the feed endpoint.
+     */
+    FeedBusinessSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec?: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+      config: components["schemas"]["FeedConfig"];
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedConfig
+     * @description Business feed endpoint configuration.
+     */
+    FeedConfig: {
+      endpoint: components["schemas"]["FeedEndpoint"];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedEndpoint
+     * Format: uri
+     * @description Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
+     */
+    FeedEndpoint: string;
+    /**
+     * FeedFile
+     * @description One file in a snapshot. Encoded per the manifest's `format`.
+     */
+    FeedFile: {
+      /**
+       * Format: uri-reference
+       * @description Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
+       */
+      url: string;
+      /** @description RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file. */
+      digest?: string;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedList
+     * @description The feed list document served at the capability's `config.endpoint`: the feeds the Business makes available to the calling Platform.
+     */
+    FeedList: {
+      ucp: components["schemas"]["ResponseFeedSchema"];
+      /** @description Feeds available to the calling Platform. May be empty. The document is provisioned for the caller: an unauthenticated fetch returns the Business's public feeds, if any; an authenticated fetch returns the feeds the Business has provisioned for that Platform. The order of entries carries no meaning, except that a Platform applies supplemental feeds of the same base feed in list order. */
+      feeds: components["schemas"]["Feed"][];
+      /** @description Errors, warnings, or informational messages about the feed list. */
+      messages?: components["schemas"]["Message"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedManifest
+     * @description The document at a feed entry's `manifest` URL: a complete materialization of one feed as of `generated_at`. Identified by (`id`, `generated_at`); once published, the manifest document does not change, and a correction is a new snapshot with a later `generated_at` and a distinct manifest URL. The manifest is authoritative; the feed list entry is for discovery.
+     */
+    FeedManifest: {
+      /** @description Declares the UCP version and the capabilities, including extensions, that govern this snapshot and its records. Same envelope as a UCP response. */
+      ucp: components["schemas"]["ResponseFeedSchema"];
+      /** @description The feed's identifier. Equals the `id` of the feed list entry whose `manifest` URL served this document. */
+      id: string;
+      /**
+       * @description Namespaced identifier for the snapshot's record layout, serialization, and compression, defined by an extension declared in `ucp.capabilities`. Applies to every file; record conformance is declared separately by `ucp.capabilities`.
+       * @example dev.ucp.shopping.catalog.jsonl
+       * @example dev.ucp.shopping.catalog.parquet
+       * @example com.example.provider.feed.tsv
+       */
+      format: components["schemas"]["ReverseDomainName"];
+      /** @description Equals the feed list entry's `context`; the manifest is authoritative. The conditions under which every record in the feed was resolved, each member single-valued. The capability that defines the feed's records states which members its feeds use and what each means. For a supplemental feed, its market override: the members it carries replace the base feed's in the feed it yields; empty when it overrides nothing. */
+      context: components["schemas"]["Context"];
+      /** @description Equals the feed list entry's `extends`: the `id` of each base feed this supplemental feed extends, one or more entries that each carry no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. */
+      extends?: string | string[];
+      /**
+       * Format: date-time
+       * @description Logical point in time of the snapshot. Every file in the manifest is consistent as of this instant. Strictly increasing per feed; equals the feed list entry's `generated_at` for the current snapshot.
+       */
+      generated_at: string;
+      /**
+       * Format: date-time
+       * @description Time after which the Business no longer guarantees that the manifest and its files remain retrievable. Retention, not validity: a snapshot does not become wrong at `expires_at`; it may become unavailable.
+       */
+      expires_at: string;
+      /** @description Flat list of the files that together make up this snapshot; a single file is a one-element list. All files are mutually consistent as of `generated_at`, and the Business publishes every file before publishing the manifest that references it. A Platform that cannot retrieve every file does not treat the snapshot as complete. */
+      files: components["schemas"]["FeedFile"][];
+      /** @description Links to terms and policies governing the Platform's use of this snapshot's records. */
+      links?: components["schemas"]["Link"][];
+      /** @description Errors, warnings, or informational messages about this snapshot. */
+      messages?: components["schemas"]["Message"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedPlatformSchema
+     * @description Platform-level feed capability declaration. Platforms advertise that they consume feeds; the feed endpoint is business-specific, so no platform config is required.
+     */
+    FeedPlatformSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+      config?: {
+        [key: string]: unknown;
+      };
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * FeedResponseSchema
+     * @description Feed capability reference in feed documents.
+     */
+    FeedResponseSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec?: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema?: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+      config?: {
+        [key: string]: unknown;
+      };
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * Fulfillment
      * @description Container for fulfillment methods and availability.
      */
@@ -2020,7 +2272,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2287,7 +2539,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2621,7 +2873,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -2663,7 +2915,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4169,7 +4421,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4197,7 +4449,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4225,7 +4477,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4253,7 +4505,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4333,7 +4585,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4389,7 +4641,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4432,7 +4684,7 @@ export interface components {
       spec: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -4462,7 +4714,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5001,6 +5253,35 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * ResponseFeedSchema
+     * @description UCP metadata for feed list and manifest documents.
+     */
+    ResponseFeedSchema: {
+      version: components["schemas"]["Version"];
+      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
+      map_order?: components["schemas"]["MapOrder"];
+      /**
+       * @description Application-level status of the UCP operation.
+       * @default success
+       * @enum {string}
+       */
+      status?: "success" | "error";
+      /** @description Service registry keyed by reverse-domain name. */
+      services?: {
+        [key: string]: components["schemas"]["ServiceBase"][];
+      };
+      /** @description Capability registry keyed by reverse-domain name. */
+      capabilities?: {
+        [key: string]: components["schemas"]["CapabilityResponseSchema"][];
+      };
+      /** @description Payment handler registry keyed by reverse-domain name. */
+      payment_handlers?: {
+        [key: string]: components["schemas"]["PaymentHandlerBase"][];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * ResponseLocationSchema
      * @description UCP metadata for location responses.
      */
@@ -5239,7 +5520,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5276,7 +5557,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5309,7 +5590,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5342,7 +5623,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5375,7 +5656,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5411,7 +5692,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5444,7 +5725,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5477,7 +5758,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5510,7 +5791,7 @@ export interface components {
           spec: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5548,7 +5829,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5581,7 +5862,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5614,7 +5895,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -5647,7 +5928,7 @@ export interface components {
           spec?: string;
           /**
            * Format: uri
-           * @description URL to JSON Schema defining this entity's structure and payloads.
+           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
            */
           schema?: string;
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -6078,7 +6359,7 @@ export interface components {
       spec?: string;
       /**
        * Format: uri
-       * @description URL to JSON Schema defining this entity's structure and payloads.
+       * @description URL to the machine-readable definition for this entity.
        */
       schema?: string;
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
@@ -6437,6 +6718,8 @@ export type CardPaymentInstrument =
 export type Cart = components["schemas"]["Cart"];
 export type CartCreateRequest = components["schemas"]["CartCreateRequest"];
 export type CartUpdateRequest = components["schemas"]["CartUpdateRequest"];
+export type CatalogFeedManifest = components["schemas"]["CatalogFeedManifest"];
+export type CatalogFeedRecord = components["schemas"]["CatalogFeedRecord"];
 export type CatalogFulfillment = components["schemas"]["CatalogFulfillment"];
 export type CatalogFulfillmentMethod =
   components["schemas"]["CatalogFulfillmentMethod"];
@@ -6515,6 +6798,15 @@ export type ExceptionHour = components["schemas"]["ExceptionHour"];
 export type Expectation = components["schemas"]["Expectation"];
 export type Extension = components["schemas"]["Extension"];
 export type Fee = components["schemas"]["Fee"];
+export type Feed = components["schemas"]["Feed"];
+export type FeedBusinessSchema = components["schemas"]["FeedBusinessSchema"];
+export type FeedConfig = components["schemas"]["FeedConfig"];
+export type FeedEndpoint = components["schemas"]["FeedEndpoint"];
+export type FeedFile = components["schemas"]["FeedFile"];
+export type FeedList = components["schemas"]["FeedList"];
+export type FeedManifest = components["schemas"]["FeedManifest"];
+export type FeedPlatformSchema = components["schemas"]["FeedPlatformSchema"];
+export type FeedResponseSchema = components["schemas"]["FeedResponseSchema"];
 export type Fulfillment = components["schemas"]["Fulfillment"];
 export type FulfillmentAvailableMethod =
   components["schemas"]["FulfillmentAvailableMethod"];
@@ -6715,6 +7007,7 @@ export type ResponseCatalogSchema =
   components["schemas"]["ResponseCatalogSchema"];
 export type ResponseCheckoutSchema =
   components["schemas"]["ResponseCheckoutSchema"];
+export type ResponseFeedSchema = components["schemas"]["ResponseFeedSchema"];
 export type ResponseLocationSchema =
   components["schemas"]["ResponseLocationSchema"];
 export type ResponseOrderSchema = components["schemas"]["ResponseOrderSchema"];
