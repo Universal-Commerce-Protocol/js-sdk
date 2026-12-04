@@ -52,7 +52,7 @@ To install the latest published UCP specification release from npm:
 npm install @ucp-js/sdk
 ```
 
-To pin your project to a specific UCP specification release epoch (for example, `2026-08-25`) while still receiving SDK patches within that specification version:
+To pin your project to a specific UCP specification release epoch (for example, `2026-08-25`) while still receiving SDK updates within that specification version:
 
 ```bash
 npm install "@ucp-js/sdk@^20260825.0.0"
