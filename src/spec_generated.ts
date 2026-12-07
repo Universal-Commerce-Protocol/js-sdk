@@ -970,7 +970,6 @@ export interface components {
       type: "card";
       /** @description The billing address associated with this payment method. */
       billing_address?: components["schemas"]["PostalAddress"];
-      credential?: components["schemas"]["PaymentCredential"];
       /**
        * CardPaymentInstrumentDisplay
        * @description Display information for this card payment instrument.
@@ -4386,7 +4385,7 @@ export interface components {
      */
     PaymentCompleteRequest: {
       /** @description Payment instruments in allocation priority order. */
-      instruments: components["schemas"]["SelectedPaymentInstrument"][];
+      instruments: components["schemas"]["SelectedPaymentInstrumentCompleteRequest"][];
     } & {
       [key: string]: unknown;
     };
@@ -4396,7 +4395,7 @@ export interface components {
      */
     PaymentCreateRequest: {
       /** @description Payment instruments in allocation priority order. */
-      instruments?: components["schemas"]["SelectedPaymentInstrument"][];
+      instruments?: components["schemas"]["SelectedPaymentInstrumentCreateRequest"][];
     } & {
       [key: string]: unknown;
     };
@@ -4542,7 +4541,6 @@ export interface components {
       type: string;
       /** @description The billing address associated with this payment method. */
       billing_address?: components["schemas"]["PostalAddress"];
-      credential?: components["schemas"]["PaymentCredential"];
       /** @description Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler. */
       display?: Record<string, unknown>;
       /** @description Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed). */
@@ -4621,7 +4619,7 @@ export interface components {
      */
     PaymentUpdateRequest: {
       /** @description Payment instruments in allocation priority order. */
-      instruments?: components["schemas"]["SelectedPaymentInstrument"][];
+      instruments?: components["schemas"]["SelectedPaymentInstrumentUpdateRequest"][];
       /** @description ID of the selected payment term. MUST match one `terms[].id` from the latest Checkout response. Present in a response whenever `terms` is, and absent when it is not: the Checkout total is the selected term's total, so a list of terms without a selection would show an amount that matches no stated term. Where the Buyer has made no choice, the Business selects a default. Omitted on create requests because term IDs are checkout-scoped and no terms exist yet, and on complete requests because the term is already agreed by then. Selecting a term is an Update Checkout mutation: the Business response is authoritative for all derived state. */
       selected_term_id?: string;
     } & {
@@ -5499,6 +5497,77 @@ export interface components {
       type: string;
       /** @description The billing address associated with this payment method. */
       billing_address?: components["schemas"]["PostalAddress"];
+      /** @description Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler. */
+      display?: Record<string, unknown>;
+      /** @description Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed). */
+      amount?: components["schemas"]["Amount"];
+      /** @description Whether this instrument is selected by the user. */
+      selected?: boolean;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * SelectedPaymentInstrumentCompleteRequest
+     * @description Request payload to complete a SelectedPaymentInstrument. A payment instrument with selection state.
+     */
+    SelectedPaymentInstrumentCompleteRequest: {
+      /** @description A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it. */
+      id: string;
+      /** @description The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition. */
+      handler_id: string;
+      /** @description The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value. */
+      type: string;
+      /** @description The billing address associated with this payment method. */
+      billing_address?: components["schemas"]["PostalAddress"];
+      /** @description The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses. */
+      credential?: components["schemas"]["PaymentCredential"];
+      /** @description Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler. */
+      display?: Record<string, unknown>;
+      /** @description Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed). */
+      amount?: components["schemas"]["Amount"];
+      /** @description Whether this instrument is selected by the user. */
+      selected?: boolean;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * SelectedPaymentInstrumentCreateRequest
+     * @description Request payload to create a new SelectedPaymentInstrument. A payment instrument with selection state.
+     */
+    SelectedPaymentInstrumentCreateRequest: {
+      /** @description A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it. */
+      id: string;
+      /** @description The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition. */
+      handler_id: string;
+      /** @description The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value. */
+      type: string;
+      /** @description The billing address associated with this payment method. */
+      billing_address?: components["schemas"]["PostalAddress"];
+      /** @description The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses. */
+      credential?: components["schemas"]["PaymentCredential"];
+      /** @description Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler. */
+      display?: Record<string, unknown>;
+      /** @description Contribution amount for this instrument expressed in ISO 4217 minor units of the containing capability object's `currency`. On request: the platform's requested contribution (omit for open-amount). On response: the actual amount authorized or charged (omitted when not finally processed). */
+      amount?: components["schemas"]["Amount"];
+      /** @description Whether this instrument is selected by the user. */
+      selected?: boolean;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * SelectedPaymentInstrumentUpdateRequest
+     * @description Request payload to update an existing SelectedPaymentInstrument. A payment instrument with selection state.
+     */
+    SelectedPaymentInstrumentUpdateRequest: {
+      /** @description A unique identifier for this instrument instance. Typically assigned by the platform for instruments it collects. For a business-owned saved instrument returned on an identity-linked response, this identifier is assigned by the business; the platform MUST treat it as an opaque, business-scoped reference, and the business resolves it server-side when the buyer selects it. */
+      id: string;
+      /** @description The unique identifier for the handler instance that produced this instrument. This corresponds to the 'id' field in the Payment Handler definition. */
+      handler_id: string;
+      /** @description The broad category of the instrument (e.g., 'card', 'tokenized_card'). Specific schemas will constrain this to a constant value. */
+      type: string;
+      /** @description The billing address associated with this payment method. */
+      billing_address?: components["schemas"]["PostalAddress"];
+      /** @description The payment credential for this instrument. Sent from platform to business only; businesses do not return it in responses. */
       credential?: components["schemas"]["PaymentCredential"];
       /** @description Display information for this payment instrument. Each payment instrument schema defines its specific display properties, as outlined by the payment handler. */
       display?: Record<string, unknown>;
@@ -7023,6 +7092,12 @@ export type SearchFilters = components["schemas"]["SearchFilters"];
 export type SelectedOption = components["schemas"]["SelectedOption"];
 export type SelectedPaymentInstrument =
   components["schemas"]["SelectedPaymentInstrument"];
+export type SelectedPaymentInstrumentCompleteRequest =
+  components["schemas"]["SelectedPaymentInstrumentCompleteRequest"];
+export type SelectedPaymentInstrumentCreateRequest =
+  components["schemas"]["SelectedPaymentInstrumentCreateRequest"];
+export type SelectedPaymentInstrumentUpdateRequest =
+  components["schemas"]["SelectedPaymentInstrumentUpdateRequest"];
 export type ServiceBase = components["schemas"]["ServiceBase"];
 export type ServiceBusinessSchema =
   components["schemas"]["ServiceBusinessSchema"];
