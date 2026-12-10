@@ -692,6 +692,20 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * BusinessConfig
+     * @description Relations and search reference support this Business advertises.
+     */
+    BusinessConfig: {
+      /** @description Anchor kinds regular search (when `relation` is omitted) accepts as ranking inputs. Absent means regular search accepts no references. */
+      search?: components["schemas"]["ReferencePolicy"];
+      /** @description Supported anchored relations, keyed by the value a Platform sends in `relation` (e.g., `similar`, `complementary`, `substitute`). A Platform MUST NOT send a `relation` value absent from this map. */
+      relations?: {
+        [key: string]: components["schemas"]["ReferencePolicy"];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * BusinessFulfillmentConfig
      * @description Business's fulfillment configuration.
      */
@@ -1215,6 +1229,64 @@ export interface components {
     } & {
       [key: string]: unknown;
     };
+    /**
+     * CatalogRecommendationsBusinessSchema
+     * @description Business declaration for catalog recommendations.
+     */
+    CatalogRecommendationsBusinessSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec?: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+      config: components["schemas"]["BusinessConfig"];
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * CatalogRecommendationsPlatformSchema
+     * @description Platform declaration for catalog recommendations. No platform config is required.
+     */
+    CatalogRecommendationsPlatformSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+      config?: {
+        [key: string]: unknown;
+      };
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
     /** CatalogSearchRequest */
     CatalogSearchRequest: {
       /** @description Free-text search query. */
@@ -1224,6 +1296,15 @@ export interface components {
       attribution?: components["schemas"]["Attribution"];
       filters?: components["schemas"]["FulfillmentSearchFilters"];
       pagination?: components["schemas"]["PaginationRequest"];
+      /**
+       * @description Relation the results bear to `references`. Well-known values: `similar`, `complementary`, `substitute`. When omitted, the request is a regular search where `references` (if accepted under `config.search`) act as ranking inputs and anchors are not excluded. A Platform MUST NOT send a `relation` value unless the Business lists it in `config.relations`. A Business MUST NOT ignore `relation`; an unadvertised value yields an `unsupported_relation` error message, never a general search.
+       * @example similar
+       * @example complementary
+       * @example substitute
+       */
+      relation?: string;
+      /** @description Anchors for the request. When `relation` is omitted (regular search), they are ranking inputs combined with `query` when the Business supports the combination (otherwise it reports the input it did not use with an informational `unsupported_combination` message), and anchors are not excluded. When `relation` is present, they are the subject: results bear that relation to them and catalog anchors are never returned. Each reference carries one anchor kind; which kinds a Business accepts is advertised in `config.search.references` (when `relation` is omitted) and `config.relations.<relation>.references` (when `relation` is present). */
+      references?: components["schemas"]["Reference"][];
     } & {
       [key: string]: unknown;
     };
@@ -1914,6 +1995,7 @@ export interface components {
      * @example identity_required
      * @example insufficient_scope
      * @example purchase_option_unavailable
+     * @example unsupported_relation
      */
     ErrorCode: string;
     /**
@@ -2937,6 +3019,10 @@ export interface components {
      * @example signal
      * @example free_shipping
      * @example not_found
+     * @example unsupported_reference
+     * @example ambiguous_reference
+     * @example unsupported_combination
+     * @example batch_limit_applied
      */
     InfoCode: string;
     /**
@@ -2986,6 +3072,8 @@ export interface components {
        * @default 1
        */
       max?: number;
+      /** @description Timing class of the payment schedules this group's instruments may fund, in the vocabulary of a payment schedule's `type`. `immediate` is the only value with defined meaning: the group funds what is due at completion, and an instrument assigned to it is never charged after completion, for any purpose. Absent, the group funds any schedule. */
+      schedule_type?: string;
     } & {
       [key: string]: unknown;
     };
@@ -4598,6 +4686,34 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * PaymentSplitPaymentsResponseSchema
+     * @description Split payments capability in checkout responses. May carry the configuration resolved for this checkout.
+     */
+    PaymentSplitPaymentsResponseSchema: {
+      /** @description Entity version in YYYY-MM-DD format. */
+      version: components["schemas"]["Version"];
+      /**
+       * Format: uri
+       * @description URL to human-readable specification document.
+       */
+      spec?: string;
+      /**
+       * Format: uri
+       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
+       */
+      schema?: string;
+      /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+      id?: string;
+      /** @description Split payments configuration resolved for this checkout. When present, its `allowed_combinations` are authoritative for this checkout in place of the profile's, and admit only combinations the profile's also admits. */
+      config?: components["schemas"]["BusinessSplitPaymentsConfig"];
+      /** @description Parent capability(s) this extends. Present for extensions, absent for root capabilities. Use array for multi-parent extensions. */
+      extends?:
+        | components["schemas"]["ReverseDomainName"]
+        | components["schemas"]["ReverseDomainName"][];
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * PaymentTerm
      * @description A way of paying for the checkout: one or more payment schedules that together cover its total.
      */
@@ -4856,6 +4972,8 @@ export interface components {
       first_name?: string;
       /** @description Optional. Last name of the contact associated with the address. */
       last_name?: string;
+      /** @description Optional. Name of the company or organization associated with the address. */
+      company?: string;
       /** @description Optional. Phone number of the contact associated with the address. */
       phone_number?: string;
     } & {
@@ -5074,6 +5192,46 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * Reference
+     * @description One anchor for the request. Carries exactly one anchor kind. This extension defines `id`. Other extensions define further kinds as additional properties and SHOULD name them with reverse-domain keys; a Business advertises the kinds it accepts in `config.relations` and `config.search`. A reference whose kind the Business does not accept is dropped with an informational `unsupported_reference` message.
+     */
+    Reference: {
+      /** @description Product or variant identifier. Resolution follows Catalog Lookup's supported identifiers. */
+      id?: string;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ReferenceKindPolicy
+     * @description Limits for one anchor kind under one relation or regular search. Extensions that define a kind MAY add kind-specific fields (for example accepted media types and a byte limit for an inline image).
+     */
+    ReferenceKindPolicy: {
+      /**
+       * @description Maximum references of this kind the Business processes per request. When a request carries more, the Business processes the first `max` in request order and includes an informational `batch_limit_applied` message.
+       * @default 1
+       */
+      max?: number;
+    } & {
+      [key: string]: unknown;
+    };
+    /**
+     * ReferencePolicy
+     * @description Policy for accepted anchor kinds under one supported relation or regular search. An empty object means the entry accepts `id`, one per request.
+     */
+    ReferencePolicy: {
+      /**
+       * ReferencePolicyReferences
+       * @description Anchor kinds this Business accepts for this relation or regular search, keyed by kind, each with its limits. Absent means `id` with `max` 1. A kind that is absent is not accepted; a reference of an unlisted kind is dropped with an informational `unsupported_reference` message. Kinds listed together MAY appear together in one request, each bounded by its own `max`.
+       */
+      references?: {
+        id?: components["schemas"]["ReferenceKindPolicy"];
+      } & {
+        [key: string]: components["schemas"]["ReferenceKindPolicy"];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * RequestConstraints
      * @description Binds the shared Constraint Expression grammar to data in the next UCP request to the same resource.
      */
@@ -5111,14 +5269,14 @@ export interface components {
      */
     ResponseAskSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -5135,19 +5293,48 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * ResponseBase
+     * @description Base UCP metadata for successful resource responses.
+     */
+    ResponseBase: {
+      version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
+      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
+      map_order?: components["schemas"]["MapOrder"];
+      /** @description Service registry keyed by reverse-domain name. */
+      services?: {
+        [key: string]: components["schemas"]["ServiceBase"][];
+      };
+      /** @description Capability registry keyed by reverse-domain name. */
+      capabilities?: {
+        [key: string]: components["schemas"]["CapabilityBase"][];
+      };
+      /** @description Payment handler registry keyed by reverse-domain name. */
+      payment_handlers?: {
+        [key: string]: components["schemas"]["PaymentHandlerBase"][];
+      };
+    } & {
+      [key: string]: unknown;
+    };
+    /**
      * ResponseBookingSchema
      * @description UCP metadata for booking responses.
      */
     ResponseBookingSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceResponseSchema"][];
@@ -5169,14 +5356,14 @@ export interface components {
      */
     ResponseCartSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -5198,14 +5385,14 @@ export interface components {
      */
     ResponseCatalogSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -5227,14 +5414,14 @@ export interface components {
      */
     ResponseCheckoutSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceResponseSchema"][];
@@ -5256,14 +5443,14 @@ export interface components {
      */
     ResponseFeedSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -5285,14 +5472,14 @@ export interface components {
      */
     ResponseLocationSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -5314,14 +5501,14 @@ export interface components {
      */
     ResponseOrderSchema: {
       version: components["schemas"]["Version"];
+      /**
+       * @description Application-level status of the UCP operation. Defaults to 'success' when omitted.
+       * @default success
+       * @constant
+       */
+      status?: "success";
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -6046,6 +6233,8 @@ export interface components {
       first_name?: string;
       /** @description Optional. Last name of the contact associated with the address. */
       last_name?: string;
+      /** @description Optional. Name of the company or organization associated with the address. */
+      company?: string;
       /** @description Optional. Phone number of the contact associated with the address. */
       phone_number?: string;
     } & {
@@ -6079,6 +6268,8 @@ export interface components {
       first_name?: string;
       /** @description Optional. Last name of the contact associated with the address. */
       last_name?: string;
+      /** @description Optional. Name of the company or organization associated with the address. */
+      company?: string;
       /** @description Optional. Phone number of the contact associated with the address. */
       phone_number?: string;
     } & {
@@ -6112,6 +6303,8 @@ export interface components {
       first_name?: string;
       /** @description Optional. Last name of the contact associated with the address. */
       last_name?: string;
+      /** @description Optional. Name of the company or organization associated with the address. */
+      company?: string;
       /** @description Optional. Phone number of the contact associated with the address. */
       phone_number?: string;
     } & {
@@ -6258,14 +6451,14 @@ export interface components {
      */
     Success: {
       version: components["schemas"]["Version"];
-      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
-      map_order?: components["schemas"]["MapOrder"];
       /**
        * @description Application-level status of the UCP operation.
        * @default success
        * @constant
        */
       status: "success";
+      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
+      map_order?: components["schemas"]["MapOrder"];
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -6360,12 +6553,6 @@ export interface components {
       version: components["schemas"]["Version"];
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -6389,12 +6576,6 @@ export interface components {
       version: components["schemas"]["Version"];
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services: {
         [key: string]: components["schemas"]["ServiceBusinessSchema"][];
@@ -6446,14 +6627,14 @@ export interface components {
      */
     UcpError: {
       version: components["schemas"]["Version"];
-      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
-      map_order?: components["schemas"]["MapOrder"];
       /**
        * @description Application-level status of the UCP operation.
        * @default error
        * @constant
        */
       status: "error";
+      /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
+      map_order?: components["schemas"]["MapOrder"];
       /** @description Service registry keyed by reverse-domain name. */
       services?: {
         [key: string]: components["schemas"]["ServiceBase"][];
@@ -6477,12 +6658,6 @@ export interface components {
       version: components["schemas"]["Version"];
       /** @description Preferred key-traversal order for sibling registry fields inside the root `ucp` envelope (`services`, `capabilities`, and `payment_handlers`). */
       map_order?: components["schemas"]["MapOrder"];
-      /**
-       * @description Application-level status of the UCP operation.
-       * @default success
-       * @enum {string}
-       */
-      status?: "success" | "error";
       /** @description Service registry keyed by reverse-domain name. */
       services: {
         [key: string]: components["schemas"]["ServicePlatformSchema"][];
@@ -6765,6 +6940,7 @@ export type Availability = components["schemas"]["Availability"];
 export type AvailablePaymentInstrument =
   components["schemas"]["AvailablePaymentInstrument"];
 export type Binding = components["schemas"]["Binding"];
+export type BusinessConfig = components["schemas"]["BusinessConfig"];
 export type BusinessFulfillmentConfig =
   components["schemas"]["BusinessFulfillmentConfig"];
 export type BusinessSplitPaymentsConfig =
@@ -6800,6 +6976,10 @@ export type CatalogLookupRequest =
   components["schemas"]["CatalogLookupRequest"];
 export type CatalogLookupResponse =
   components["schemas"]["CatalogLookupResponse"];
+export type CatalogRecommendationsBusinessSchema =
+  components["schemas"]["CatalogRecommendationsBusinessSchema"];
+export type CatalogRecommendationsPlatformSchema =
+  components["schemas"]["CatalogRecommendationsPlatformSchema"];
 export type CatalogSearchRequest =
   components["schemas"]["CatalogSearchRequest"];
 export type CatalogSearchResponse =
@@ -7029,6 +7209,8 @@ export type PaymentInstrument = components["schemas"]["PaymentInstrument"];
 export type PaymentSchedule = components["schemas"]["PaymentSchedule"];
 export type PaymentSplitPaymentsBusinessSchema =
   components["schemas"]["PaymentSplitPaymentsBusinessSchema"];
+export type PaymentSplitPaymentsResponseSchema =
+  components["schemas"]["PaymentSplitPaymentsResponseSchema"];
 export type PaymentTerm = components["schemas"]["PaymentTerm"];
 export type PaymentUpdateRequest =
   components["schemas"]["PaymentUpdateRequest"];
@@ -7066,9 +7248,13 @@ export type ProviderBase = components["schemas"]["ProviderBase"];
 export type PurchaseOption = components["schemas"]["PurchaseOption"];
 export type QuantityUnit = components["schemas"]["QuantityUnit"];
 export type Rating = components["schemas"]["Rating"];
+export type Reference = components["schemas"]["Reference"];
+export type ReferenceKindPolicy = components["schemas"]["ReferenceKindPolicy"];
+export type ReferencePolicy = components["schemas"]["ReferencePolicy"];
 export type RequestConstraints = components["schemas"]["RequestConstraints"];
 export type Requires = components["schemas"]["Requires"];
 export type ResponseAskSchema = components["schemas"]["ResponseAskSchema"];
+export type ResponseBase = components["schemas"]["ResponseBase"];
 export type ResponseBookingSchema =
   components["schemas"]["ResponseBookingSchema"];
 export type ResponseCartSchema = components["schemas"]["ResponseCartSchema"];
@@ -7717,7 +7903,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["CatalogSearchResponse"];
+          "application/json":
+            | components["schemas"]["CatalogSearchResponse"]
+            | components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -7769,7 +7957,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["CatalogLookupResponse"];
+          "application/json":
+            | components["schemas"]["CatalogLookupResponse"]
+            | components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -7926,7 +8116,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["LocationSearchResponse"];
+          "application/json":
+            | components["schemas"]["LocationSearchResponse"]
+            | components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -7978,7 +8170,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["LocationLookupResponse"];
+          "application/json":
+            | components["schemas"]["LocationLookupResponse"]
+            | components["schemas"]["ErrorResponse"];
         };
       };
     };
@@ -8032,7 +8226,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["AskResponse"];
+          "application/json":
+            | components["schemas"]["AskResponse"]
+            | components["schemas"]["ErrorResponse"];
         };
       };
     };
