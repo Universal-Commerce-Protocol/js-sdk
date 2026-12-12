@@ -219,7 +219,7 @@ export interface paths {
     };
     /**
      * Get Order
-     * @description Get the current state of an order. Returns the full order entity as a current-state snapshot. The business verifies the requesting platform created the checkout that produced this order.
+     * @description Get the current state of an order. Returns the full order entity as a current-state snapshot. The business MUST authenticate requests using any supported UCP mechanism (API key, OAuth 2.0, mutual TLS, or RFC 9421 HTTP Message Signatures via `Signature` and `Signature-Input` below).
      */
     get: operations["get_order"];
     put?: never;
@@ -323,7 +323,7 @@ export interface webhooks {
     put?: never;
     /**
      * Order Event Webhook
-     * @description Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding.
+     * @description Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding. Deliveries MUST be signed using RFC 9421 HTTP Message Signatures.
      */
     post: operations["order_event_webhook"];
     delete?: never;
@@ -6872,10 +6872,6 @@ export interface components {
     cart_id_path: string;
     /** @description The unique identifier of the order. */
     order_id_path: string;
-    /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-    authorization: string;
-    /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-    x_api_key: string;
     /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
     signature: string;
     /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -6890,14 +6886,16 @@ export interface components {
     user_agent: string;
     /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
     ucp_agent: string;
-    /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-    content_type: string;
-    /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-    accept: string;
     /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
     accept_language: string;
     /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
     accept_encoding: string;
+    /** @description RFC 9421 HTTP Message Signature. Required on all webhook deliveries. Format: `sig1=:<base64-signature>:`. */
+    webhook_signature: string;
+    /** @description RFC 9421 Signature-Input header. Required on all webhook deliveries. Format: `sig1=("@method" "@authority" "@path" ...);keyid="<key-id>"` (`created` is optional). */
+    webhook_signature_input: string;
+    /** @description Body digest per RFC 9530. Required on all webhook deliveries. Format: `sha-256=:<base64-digest>:`. */
+    webhook_content_digest: string;
     /** @description Webhook event occurrence unix timestamp (seconds since epoch). */
     webhook_timestamp: number;
     /** @description The unique identifier of a webhook event. */
@@ -7330,8 +7328,6 @@ export type ParameterCheckoutSessionIdPath =
   components["parameters"]["checkout_session_id_path"];
 export type ParameterCartIdPath = components["parameters"]["cart_id_path"];
 export type ParameterOrderIdPath = components["parameters"]["order_id_path"];
-export type ParameterAuthorization = components["parameters"]["authorization"];
-export type ParameterXApiKey = components["parameters"]["x_api_key"];
 export type ParameterSignature = components["parameters"]["signature"];
 export type ParameterSignatureInput =
   components["parameters"]["signature_input"];
@@ -7341,12 +7337,16 @@ export type ParameterIdempotencyKey =
 export type ParameterRequestId = components["parameters"]["request_id"];
 export type ParameterUserAgent = components["parameters"]["user_agent"];
 export type ParameterUcpAgent = components["parameters"]["ucp_agent"];
-export type ParameterContentType = components["parameters"]["content_type"];
-export type ParameterAccept = components["parameters"]["accept"];
 export type ParameterAcceptLanguage =
   components["parameters"]["accept_language"];
 export type ParameterAcceptEncoding =
   components["parameters"]["accept_encoding"];
+export type ParameterWebhookSignature =
+  components["parameters"]["webhook_signature"];
+export type ParameterWebhookSignatureInput =
+  components["parameters"]["webhook_signature_input"];
+export type ParameterWebhookContentDigest =
+  components["parameters"]["webhook_content_digest"];
 export type ParameterWebhookTimestamp =
   components["parameters"]["webhook_timestamp"];
 export type ParameterWebhookId = components["parameters"]["webhook_id"];
@@ -7359,10 +7359,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7377,10 +7373,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7415,10 +7407,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7429,10 +7417,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7466,10 +7450,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7484,10 +7464,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7525,10 +7501,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7543,10 +7515,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7584,10 +7552,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7602,10 +7566,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7639,10 +7599,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7657,10 +7613,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7695,10 +7647,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7709,10 +7657,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7746,10 +7690,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7764,10 +7704,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7805,10 +7741,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7823,10 +7755,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7860,10 +7788,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7876,10 +7800,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7914,10 +7834,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7930,10 +7846,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7968,10 +7880,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7982,10 +7890,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8019,10 +7923,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8035,10 +7935,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8073,10 +7969,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8089,10 +7981,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8127,10 +8015,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8143,10 +8027,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8181,10 +8061,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8199,10 +8075,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8237,16 +8109,14 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
-        Signature?: components["parameters"]["signature"];
-        /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
-        "Signature-Input"?: components["parameters"]["signature_input"];
-        /** @description Body digest per RFC 9530. Required for requests/responses with a body. Format: `sha-256=:<base64-digest>:`. */
-        "Content-Digest"?: components["parameters"]["content_digest"];
+        /** @description RFC 9421 HTTP Message Signature. Required on all webhook deliveries. Format: `sig1=:<base64-signature>:`. */
+        Signature: components["parameters"]["webhook_signature"];
+        /** @description RFC 9421 Signature-Input header. Required on all webhook deliveries. Format: `sig1=("@method" "@authority" "@path" ...);keyid="<key-id>"` (`created` is optional). */
+        "Signature-Input": components["parameters"]["webhook_signature_input"];
+        /** @description Body digest per RFC 9530. Required on all webhook deliveries. Format: `sha-256=:<base64-digest>:`. */
+        "Content-Digest": components["parameters"]["webhook_content_digest"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description Webhook event occurrence unix timestamp (seconds since epoch). */
         "Webhook-Timestamp": components["parameters"]["webhook_timestamp"];
         /** @description The unique identifier of a webhook event. */
