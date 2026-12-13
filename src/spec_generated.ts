@@ -219,7 +219,7 @@ export interface paths {
     };
     /**
      * Get Order
-     * @description Get the current state of an order. Returns the full order entity as a current-state snapshot. The business verifies the requesting platform created the checkout that produced this order.
+     * @description Get the current state of an order. Returns the full order entity as a current-state snapshot. The business MUST authenticate requests using any supported UCP mechanism (API key, OAuth 2.0, mutual TLS, or RFC 9421 HTTP Message Signatures via `Signature` and `Signature-Input` below).
      */
     get: operations["get_order"];
     put?: never;
@@ -323,7 +323,7 @@ export interface webhooks {
     put?: never;
     /**
      * Order Event Webhook
-     * @description Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding.
+     * @description Merchant sends order lifecycle events to the platform's registered webhook URL. The platform provides the webhook URL during partner onboarding. Deliveries MUST be signed using RFC 9421 HTTP Message Signatures.
      */
     post: operations["order_event_webhook"];
     delete?: never;
@@ -422,11 +422,8 @@ export interface components {
         config: {
           /** @description ID of the payment instrument in the containing Checkout associated with this device data collection Action. */
           payment_instrument_id: string;
-          /**
-           * Format: uri
-           * @description URL for the invisible device data collection surface.
-           */
-          url: string;
+          /** @description URL for the invisible device data collection surface. */
+          url: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         };
@@ -439,11 +436,8 @@ export interface components {
         config: {
           /** @description ID of the payment instrument in the containing Checkout associated with this 3DS challenge Action. */
           payment_instrument_id: string;
-          /**
-           * Format: uri
-           * @description URL for the buyer-facing 3DS challenge surface.
-           */
-          url: string;
+          /** @description URL for the buyer-facing 3DS challenge surface. */
+          url: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         };
@@ -805,16 +799,10 @@ export interface components {
     CapabilityBase: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -835,16 +823,10 @@ export interface components {
     CapabilityBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -865,16 +847,10 @@ export interface components {
     CapabilityPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -895,16 +871,10 @@ export interface components {
     CapabilityResponseSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -999,11 +969,8 @@ export interface components {
         expiry_year?: number;
         /** @description An optional rich text description of the card to display to the user (e.g., 'Visa ending in 1234, expires 12/2025'). */
         description?: string;
-        /**
-         * Format: uri
-         * @description An optional URI to a rich image representing the card (e.g., card art provided by the issuer).
-         */
-        card_art?: string;
+        /** @description An optional URI to a rich image representing the card (e.g., card art provided by the issuer). */
+        card_art?: components["schemas"]["HttpsUrl"];
       } & {
         [key: string]: unknown;
       };
@@ -1042,11 +1009,8 @@ export interface components {
       links?: components["schemas"]["Link"][];
       /** @description Policies (e.g., return/refund terms) that apply to the items in this cart. `applies_to` targets are relative to the response root; when absent or empty, refer to the URLs in `links[]`. */
       policies?: components["schemas"]["Policy"][];
-      /**
-       * Format: uri
-       * @description URL for cart handoff and session recovery. Enables sharing and human-in-the-loop flows.
-       */
-      continue_url?: string;
+      /** @description URL for cart handoff and session recovery. Enables sharing and human-in-the-loop flows. */
+      continue_url?: components["schemas"]["HttpsUrl"];
       /**
        * Format: date-time
        * @description Cart expiry timestamp (RFC 3339). Optional.
@@ -1236,16 +1200,10 @@ export interface components {
     CatalogRecommendationsBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -1264,16 +1222,10 @@ export interface components {
     CatalogRecommendationsPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -1379,11 +1331,8 @@ export interface components {
        * @description RFC 3339 expiry timestamp. Default TTL is 6 hours from creation if not sent.
        */
       expires_at?: string;
-      /**
-       * Format: uri
-       * @description URL for checkout handoff and session recovery. MUST be provided when status is requires_escalation. See specification for format and availability requirements.
-       */
-      continue_url?: string;
+      /** @description URL for checkout handoff and session recovery. MUST be provided when status is requires_escalation. See specification for format and availability requirements. */
+      continue_url?: components["schemas"]["HttpsUrl"];
       /** @description Payment details with available and selected payment terms. */
       payment?: components["schemas"]["Payment"];
       /** @description Details about an order created for this checkout session. */
@@ -1821,11 +1770,8 @@ export interface components {
       title: string;
       /** @description Product description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
+      /** @description Canonical product page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Product categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
@@ -2007,11 +1953,8 @@ export interface components {
       ucp: components["schemas"]["UcpError"];
       /** @description Array of messages describing why the operation failed. */
       messages: components["schemas"]["Message"][];
-      /**
-       * Format: uri
-       * @description URL for buyer handoff or session recovery.
-       */
-      continue_url?: string;
+      /** @description URL for buyer handoff or session recovery. */
+      continue_url?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -2131,11 +2074,8 @@ export interface components {
        * @description Copy of the current manifest's `generated_at`. Strictly increasing per feed. A Platform compares it with the value of the snapshot it holds to decide whether to fetch the manifest.
        */
       generated_at: string;
-      /**
-       * Format: uri
-       * @description Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it.
-       */
-      manifest: string;
+      /** @description Absolute HTTPS URL of the feed's current manifest. Each snapshot has its own manifest URL, and the document at a manifest URL does not change once published. It may be on any HTTPS origin; it is trusted because the feed list obtained from the Business's declared `config.endpoint` returned it. */
+      manifest: components["schemas"]["HttpsUrl"];
       /** @description `id` of each base feed this supplemental feed extends: one or more other entries in this feed list, each of which itself carries no `extends`. Use an array to extend more than one base feed. Present only for a supplemental feed, whose records are applied to the base records with the same `id`. Absent for a feed that stands alone. */
       extends?: string | string[];
     } & {
@@ -2148,16 +2088,10 @@ export interface components {
     FeedBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -2180,20 +2114,16 @@ export interface components {
     };
     /**
      * FeedEndpoint
-     * Format: uri
      * @description Absolute HTTPS URL from which a Platform fetches the feed list. The operator of this endpoint acts for the Business and may be the Business, its commerce platform, or a delegated feed publisher; the Business declares it in its profile.
      */
-    FeedEndpoint: string;
+    FeedEndpoint: components["schemas"]["HttpsUrl"];
     /**
      * FeedFile
      * @description One file in a snapshot. Encoded per the manifest's `format`.
      */
     FeedFile: {
-      /**
-       * Format: uri-reference
-       * @description Location of the file: an absolute HTTPS URL, or a reference relative to the manifest's URL. May be on any origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest.
-       */
-      url: string;
+      /** @description Absolute HTTPS URL of the file. May be on any HTTPS origin. File URLs SHOULD be immutable; mutable URLs require `digest` in every referring manifest. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description RFC 9530 `Content-Digest` dictionary value for the file's bytes as served, e.g. `sha-256=:BASE64:`. Same syntax UCP uses for `Content-Digest` in signing. Optional but recommended for immutable file URLs; required for mutable ones. A Platform MUST verify provided digests, including cached bytes, before treating the snapshot as complete; an unverifiable or mismatched digest leaves it incomplete. It is not a signature and does not establish who published the file. */
       digest?: string;
     } & {
@@ -2258,16 +2188,10 @@ export interface components {
     FeedPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -2288,16 +2212,10 @@ export interface components {
     FeedResponseSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -2346,16 +2264,10 @@ export interface components {
     FulfillmentBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Business fulfillment configuration */
@@ -2438,11 +2350,8 @@ export interface components {
       })[];
       /** @description Carrier tracking number (required if type != processing). */
       tracking_number?: string;
-      /**
-       * Format: uri
-       * @description URL to track this shipment (required if type != processing).
-       */
-      tracking_url?: string;
+      /** @description URL to track this shipment (required if type != processing). */
+      tracking_url?: components["schemas"]["HttpsUrl"];
       /** @description Carrier name (e.g., 'FedEx', 'USPS'). */
       carrier?: string;
       /** @description Human-readable description of the shipment status or delivery information (e.g., 'Delivered to front door', 'Out for delivery'). */
@@ -2613,16 +2522,10 @@ export interface components {
     FulfillmentPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Platform fulfillment configuration */
@@ -2647,11 +2550,8 @@ export interface components {
       title: string;
       /** @description Product description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
+      /** @description Canonical product page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Product categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
@@ -2693,11 +2593,8 @@ export interface components {
       title: string;
       /** @description Product description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
+      /** @description Canonical product page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Product categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
@@ -2743,11 +2640,8 @@ export interface components {
       title: string;
       /** @description Variant description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
+      /** @description Canonical variant page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Variant categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
@@ -2803,11 +2697,8 @@ export interface components {
       title: string;
       /** @description Product description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
+      /** @description Canonical product page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Product categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
@@ -2853,11 +2744,8 @@ export interface components {
       title: string;
       /** @description Variant description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
+      /** @description Canonical variant page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Variant categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
@@ -2936,6 +2824,12 @@ export interface components {
       [key: string]: unknown;
     };
     /**
+     * HttpsUrl
+     * Format: uri
+     * @description An absolute HTTPS URL. The scheme is case-insensitive.
+     */
+    HttpsUrl: string;
+    /**
      * Id
      * @description JSON-RPC request identifier. Notifications omit id; responses echo the request id, or use null when the request id could not be determined.
      */
@@ -2947,16 +2841,10 @@ export interface components {
     IdentityLinkingBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /**
@@ -2989,16 +2877,10 @@ export interface components {
     IdentityLinkingPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -3091,11 +2973,8 @@ export interface components {
       quantity_unit?: components["schemas"]["QuantityUnit"];
       /** @description Pricing basis for this item. On an authoritative Business response, the Business MUST include `unit_price` on every line whose pricing basis differs from its sale basis (for example, priced per pound but sold per `each`); presence on a line marks the rate as transactional rather than display-only. When the pricing basis is the sale basis, `item.price` fully denominates the charge and this field MAY be omitted. */
       unit_price?: components["schemas"]["UnitPrice"];
-      /**
-       * Format: uri
-       * @description Product image URI.
-       */
-      image_url?: string;
+      /** @description Product image URI. */
+      image_url?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -3245,7 +3124,7 @@ export interface components {
       quantity: number;
       /** @description Line item totals breakdown. */
       totals: components["schemas"]["Total"][];
-      /** @description Parent line item identifier for any nested structures. */
+      /** @description Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests. */
       parent_id?: string;
       /** @description The ways this line's variant can be bought, priced for this cart or checkout. The selected option's price is the line's `item.price`; the others are indicative. */
       purchase_options?: components["schemas"]["PurchaseOption"][];
@@ -3276,7 +3155,7 @@ export interface components {
       item: components["schemas"]["ItemUpdateRequest"];
       /** @description Always an integer step count. On Platform requests, steps use the item's Business-authoritative sale basis; omitting `item.quantity_unit` makes no assertion and does not imply `each`. On Business responses, `item.quantity_unit` describes the basis; if absent, it encodes the `each` machine identity (`C62`, 0) and `quantity` counts whole items. */
       quantity: number;
-      /** @description Parent line item identifier for any nested structures. */
+      /** @description Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from aggregate totals; line items carrying `parent_id` are ignored in update requests. */
       parent_id?: string;
       /** @description ID of the selected purchase option, one of `purchase_options[].id`. The Business selects the default where the Platform made no choice, and reports any change it makes with a `purchase_option_changed` warning. */
       selected_purchase_option_id?: string;
@@ -3287,11 +3166,8 @@ export interface components {
     Link: {
       /** @description Type of link. Well-known values: `privacy_policy`, `terms_of_service`, `refund_policy`, `shipping_policy`, `faq`. Consumers SHOULD handle unknown values gracefully by displaying them using the `title` field or omitting the link. */
       type: string;
-      /**
-       * Format: uri
-       * @description The actual URL pointing to the content to be displayed.
-       */
-      url: string;
+      /** @description The actual URL pointing to the content to be displayed. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Optional display text for the link. When provided, use this instead of generating from type. */
       title?: string;
       /** @description Optional identifier for the linked resource when it is an addressable UCP resource (for example, a product or variant), so a platform can act on it through the capability that owns it. Omit for resources without a UCP identifier, such as a policy page. */
@@ -3572,11 +3448,8 @@ export interface components {
       title: string;
       /** @description Variant description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
+      /** @description Canonical variant page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Variant categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
@@ -3753,11 +3626,8 @@ export interface components {
     MediaBase: {
       /** @description Media type. Well-known values: `image`, `video`, `external_video`, `model_3d`. A Platform MUST NOT reject the containing object for an unrecognized value; it MAY present the item from `preview` and `name`, or omit it. */
       type: string;
-      /**
-       * Format: uri
-       * @description URL of the media resource the Platform renders; interpretation is specialized per `type`.
-       */
-      url: string;
+      /** @description URL of the media resource the Platform renders; interpretation is specialized per `type`. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Human-readable title or label for the media, distinct from `alt_text` (accessibility text). Often present for `video` and `model_3d`. */
       name?: string;
       /** @description Accessibility text describing the media. */
@@ -3773,11 +3643,8 @@ export interface components {
        * @description Poster/thumbnail still the Platform renders before or instead of the primary resource. A Business SHOULD provide it for `video`, `external_video`, and `model_3d` unless no suitable still exists, and MAY provide it for `image` as a low-resolution placeholder.
        */
       preview?: {
-        /**
-         * Format: uri
-         * @description URL of the preview image.
-         */
-        url: string;
+        /** @description URL of the preview image. */
+        url: components["schemas"]["HttpsUrl"];
         /** @description Pixel width of the preview image. */
         width?: number;
         /** @description Pixel height of the preview image. */
@@ -3800,11 +3667,8 @@ export interface components {
        * @constant
        */
       type: "external_video";
-      /**
-       * Format: uri
-       * @description The third-party player the Platform embeds. A video the Business serves as files from any origin, including a CDN, is `video`, not `external_video`.
-       */
-      url: string;
+      /** @description The third-party player the Platform embeds. A video the Business serves as files from any origin, including a CDN, is `video`, not `external_video`. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Human-readable title or label for the media, distinct from `alt_text` (accessibility text). Often present for `video` and `model_3d`. */
       name?: string;
       /** @description Accessibility text describing the media. */
@@ -3820,11 +3684,8 @@ export interface components {
        * @description Poster/thumbnail still the Platform renders before or instead of the primary resource. A Business SHOULD provide it for `video`, `external_video`, and `model_3d` unless no suitable still exists, and MAY provide it for `image` as a low-resolution placeholder.
        */
       preview?: {
-        /**
-         * Format: uri
-         * @description URL of the preview image.
-         */
-        url: string;
+        /** @description URL of the preview image. */
+        url: components["schemas"]["HttpsUrl"];
         /** @description Pixel width of the preview image. */
         width?: number;
         /** @description Pixel height of the preview image. */
@@ -3847,11 +3708,8 @@ export interface components {
        * @constant
        */
       type: "image";
-      /**
-       * Format: uri
-       * @description A directly displayable image.
-       */
-      url: string;
+      /** @description A directly displayable image. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Human-readable title or label for the media, distinct from `alt_text` (accessibility text). Often present for `video` and `model_3d`. */
       name?: string;
       /** @description Accessibility text describing the media. */
@@ -3867,11 +3725,8 @@ export interface components {
        * @description Poster/thumbnail still the Platform renders before or instead of the primary resource. A Business SHOULD provide it for `video`, `external_video`, and `model_3d` unless no suitable still exists, and MAY provide it for `image` as a low-resolution placeholder.
        */
       preview?: {
-        /**
-         * Format: uri
-         * @description URL of the preview image.
-         */
-        url: string;
+        /** @description URL of the preview image. */
+        url: components["schemas"]["HttpsUrl"];
         /** @description Pixel width of the preview image. */
         width?: number;
         /** @description Pixel height of the preview image. */
@@ -3894,11 +3749,8 @@ export interface components {
        * @constant
        */
       type: "model_3d";
-      /**
-       * Format: uri
-       * @description The primary model file (e.g. GLB).
-       */
-      url: string;
+      /** @description The primary model file (e.g. GLB). */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Human-readable title or label for the media, distinct from `alt_text` (accessibility text). Often present for `video` and `model_3d`. */
       name?: string;
       /** @description Accessibility text describing the media. */
@@ -3914,11 +3766,8 @@ export interface components {
        * @description Poster/thumbnail still the Platform renders before or instead of the primary resource. A Business SHOULD provide it for `video`, `external_video`, and `model_3d` unless no suitable still exists, and MAY provide it for `image` as a low-resolution placeholder.
        */
       preview?: {
-        /**
-         * Format: uri
-         * @description URL of the preview image.
-         */
-        url: string;
+        /** @description URL of the preview image. */
+        url: components["schemas"]["HttpsUrl"];
         /** @description Pixel width of the preview image. */
         width?: number;
         /** @description Pixel height of the preview image. */
@@ -3936,11 +3785,8 @@ export interface components {
      * @description One encoded rendition of the parent media item: a format or resolution of an image or video, a streaming manifest, or a file format of a 3D model. The Platform selects a source by `mime_type` and dimensions.
      */
     MediaSource: {
-      /**
-       * Format: uri
-       * @description URL to this rendition's file or streaming manifest.
-       */
-      url: string;
+      /** @description URL to this rendition's file or streaming manifest. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description IANA media type of this source. A Platform MUST NOT reject the parent media item solely because this value is unknown, but MAY skip a source it cannot decode. Examples: `image/avif`, `image/webp`, `image/jpeg`, `video/mp4`, `video/webm`, `application/vnd.apple.mpegurl` (HLS), `application/dash+xml` (DASH), `model/gltf-binary` (GLB), `model/gltf+json` (glTF), `model/vnd.usdz+zip` (USDZ). */
       mime_type?: string;
       /** @description Short format token for display/selection. A Platform MUST NOT reject the parent media item solely because this value is unknown, but MAY skip a source it cannot decode. Examples: `avif`, `webp`, `jpg`, `mp4`, `webm`, `m3u8`, `mpd`, `glb`, `gltf`, `usdz`. */
@@ -3964,11 +3810,8 @@ export interface components {
        * @constant
        */
       type: "video";
-      /**
-       * Format: uri
-       * @description A playable rendition of the video: a progressive file or an adaptive-streaming manifest.
-       */
-      url: string;
+      /** @description A playable rendition of the video: a progressive file or an adaptive-streaming manifest. */
+      url: components["schemas"]["HttpsUrl"];
       /** @description Human-readable title or label for the media, distinct from `alt_text` (accessibility text). Often present for `video` and `model_3d`. */
       name?: string;
       /** @description Accessibility text describing the media. */
@@ -3984,11 +3827,8 @@ export interface components {
        * @description Poster/thumbnail still the Platform renders before or instead of the primary resource. A Business SHOULD provide it for `video`, `external_video`, and `model_3d` unless no suitable still exists, and MAY provide it for `image` as a low-resolution placeholder.
        */
       preview?: {
-        /**
-         * Format: uri
-         * @description URL of the preview image.
-         */
-        url: string;
+        /** @description URL of the preview image. */
+        url: components["schemas"]["HttpsUrl"];
         /** @description Pixel width of the preview image. */
         width?: number;
         /** @description Pixel height of the preview image. */
@@ -4142,16 +3982,10 @@ export interface components {
        * @default notice
        */
       presentation?: string;
-      /**
-       * Format: uri
-       * @description URL to a required visual element (e.g., warning symbol, energy class label).
-       */
-      image_url?: string;
-      /**
-       * Format: uri
-       * @description Reference URL for more information (e.g., regulatory site, registry entry, policy page).
-       */
-      url?: string;
+      /** @description URL to a required visual element (e.g., warning symbol, energy class label). */
+      image_url?: components["schemas"]["HttpsUrl"];
+      /** @description Reference URL for more information (e.g., regulatory site, registry entry, policy page). */
+      url?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -4224,11 +4058,8 @@ export interface components {
        * @constant
        */
       type: "oauth2";
-      /**
-       * Format: uri
-       * @description Base URL for authorization server metadata discovery. Platforms resolve metadata via RFC 8414 (/.well-known/oauth-authorization-server) with OIDC fallback (/.well-known/openid-configuration) on 404.
-       */
-      auth_url: string;
+      /** @description Base URL for authorization server metadata discovery. Platforms resolve metadata via RFC 8414 (/.well-known/oauth-authorization-server) with OIDC fallback (/.well-known/openid-configuration) on 404. */
+      auth_url: components["schemas"]["HttpsUrl"];
       /** @description OIDC Core §5.1 claim names the business requires in the JWT authorization grant from this provider (e.g. 'email'). Optional pre-filter hint: platforms SHOULD skip this provider during selection when their upstream identity lacks any of the listed claim names. Reactive enforcement at the token endpoint remains mandatory regardless; this field expresses claim presence only, not value constraints. */
       required_claims?: string[];
     } & {
@@ -4258,11 +4089,8 @@ export interface components {
       label?: string;
       /** @description Associated checkout ID for reconciliation. */
       checkout_id: string;
-      /**
-       * Format: uri
-       * @description Permalink to access the order on merchant site.
-       */
-      permalink_url: string;
+      /** @description Permalink to access the order on merchant site. */
+      permalink_url: components["schemas"]["HttpsUrl"];
       /** @description Line items representing what was purchased — can change post-order via edits or exchanges. */
       line_items: components["schemas"]["OrderLineItem"][];
       /**
@@ -4303,11 +4131,8 @@ export interface components {
       id: string;
       /** @description Human-readable label for identifying the order. MUST only be provided by the business. */
       label?: string;
-      /**
-       * Format: uri
-       * @description Permalink to access the order on merchant site.
-       */
-      permalink_url: string;
+      /** @description Permalink to access the order on merchant site. */
+      permalink_url: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -4338,7 +4163,7 @@ export interface components {
        * @enum {string}
        */
       status: "processing" | "partial" | "fulfilled" | "removed";
-      /** @description Parent line item identifier for any nested structures. */
+      /** @description Identifier of the parent bundle line item this entry is a component of. Component totals are non-additive and excluded from order aggregate totals. */
       parent_id?: string;
       /** @description The purchase option selected for this line, as it stood at checkout: a historical record, unchanged if the catalog option later changes, whose `id` need not still resolve. Its `price` is the line's `item.price`; its `schedules` are the recurring orders agreed to. Absent when the variant carried none. */
       purchase_option?: components["schemas"]["PurchaseOption"];
@@ -4360,11 +4185,8 @@ export interface components {
      * @description Platform's order capability configuration.
      */
     OrderPlatformSchema: {
-      /**
-       * Format: uri
-       * @description URL where merchant sends order lifecycle events (webhooks).
-       */
-      webhook_url: string;
+      /** @description URL where merchant sends order lifecycle events (webhooks). */
+      webhook_url: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -4501,16 +4323,10 @@ export interface components {
     PaymentHandlerBase: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4529,16 +4345,10 @@ export interface components {
     PaymentHandlerBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4557,16 +4367,10 @@ export interface components {
     PaymentHandlerPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4585,16 +4389,10 @@ export interface components {
     PaymentHandlerResponseSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For payment handlers, this is a JSON Schema defining handler configuration, instrument, and credential shapes. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4664,16 +4462,10 @@ export interface components {
     PaymentSplitPaymentsBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Business split payments configuration */
@@ -4692,16 +4484,10 @@ export interface components {
     PaymentSplitPaymentsResponseSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Split payments configuration resolved for this checkout. When present, its `allowed_combinations` are authoritative for this checkout in place of the profile's, and admit only combinations the profile's also admits. */
@@ -4748,16 +4534,10 @@ export interface components {
     PermalinkBusinessSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4780,10 +4560,9 @@ export interface components {
     };
     /**
      * PermalinkEndpoint
-     * Format: uri
      * @description Absolute HTTPS browser endpoint with a non-empty authority and without userinfo, query, fragment, whitespace, backslashes, or trailing slash. Optional compact item path and query parameters are appended to this endpoint.
      */
-    PermalinkEndpoint: string;
+    PermalinkEndpoint: components["schemas"]["HttpsUrl"];
     /**
      * PermalinkPlatformSchema
      * @description Platform-level permalink capability declaration. Platforms advertise support for shopping permalinks; the permalink endpoint is business-specific, so no platform config is required.
@@ -4791,16 +4570,10 @@ export interface components {
     PermalinkPlatformSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema: string;
+      /** @description URL to human-readable specification document. */
+      spec: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4821,16 +4594,10 @@ export interface components {
     PermalinkResponseSchema: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For capabilities and extensions, this is a JSON Schema defining payload and configuration types. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -4946,11 +4713,8 @@ export interface components {
       description: components["schemas"]["Description"];
       /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
       applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
+      /** @description Optional link to the full policy document. */
+      url?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -5028,11 +4792,8 @@ export interface components {
       title: string;
       /** @description Product description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical product page URL.
-       */
-      url?: string;
+      /** @description Canonical product page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Product categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Price range across all variants. */
@@ -5581,11 +5342,8 @@ export interface components {
       description: components["schemas"]["Description"];
       /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
       applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
+      /** @description Optional link to the full policy document. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Structured return eligibility statement. Omitted means eligibility is not stated structurally, not that returns are unlimited or not accepted. When `type` is `not_accepted`, the business's return policy does not accept returns of the covered items, and `supported_resolutions`, `methods`, and `fees` MUST be omitted. */
       eligibility?: components["schemas"]["ReturnEligibility"];
       /** @description Return outcomes guaranteed for every eligible return, as an unordered set; not an exhaustive list. Well-known values: `original_payment_method`, `store_credit`, `gift_card`, `exchange`, `replacement`. */
@@ -5769,16 +5527,10 @@ export interface components {
     ServiceBase: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5790,11 +5542,8 @@ export interface components {
        * @enum {string}
        */
       transport: "rest" | "mcp" | "a2a" | "embedded";
-      /**
-       * Format: uri
-       * @description Endpoint URL for this transport binding.
-       */
-      endpoint?: string;
+      /** @description Endpoint URL for this transport binding. */
+      endpoint?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -5806,16 +5555,10 @@ export interface components {
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5828,27 +5571,18 @@ export interface components {
            * @constant
            */
           transport: "rest";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5861,27 +5595,18 @@ export interface components {
            * @constant
            */
           transport: "mcp";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5894,27 +5619,18 @@ export interface components {
            * @constant
            */
           transport: "a2a";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5925,11 +5641,8 @@ export interface components {
            * @constant
            */
           transport: "embedded";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         });
@@ -5941,16 +5654,10 @@ export interface components {
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema: string;
+          /** @description URL to human-readable specification document. */
+          spec: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5963,27 +5670,18 @@ export interface components {
            * @constant
            */
           transport: "rest";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema: string;
+          /** @description URL to human-readable specification document. */
+          spec: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -5996,27 +5694,18 @@ export interface components {
            * @constant
            */
           transport: "mcp";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6029,27 +5718,18 @@ export interface components {
            * @constant
            */
           transport: "a2a";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema: string;
+          /** @description URL to human-readable specification document. */
+          spec: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6062,11 +5742,8 @@ export interface components {
            * @constant
            */
           transport: "embedded";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         });
@@ -6078,16 +5755,10 @@ export interface components {
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6100,27 +5771,18 @@ export interface components {
            * @constant
            */
           transport: "rest";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6133,27 +5795,18 @@ export interface components {
            * @constant
            */
           transport: "mcp";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6166,27 +5819,18 @@ export interface components {
            * @constant
            */
           transport: "a2a";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         })
       | ({
           /** @description Entity version in YYYY-MM-DD format. */
           version: components["schemas"]["Version"];
-          /**
-           * Format: uri
-           * @description URL to human-readable specification document.
-           */
-          spec?: string;
-          /**
-           * Format: uri
-           * @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses.
-           */
-          schema?: string;
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
           /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6197,11 +5841,8 @@ export interface components {
            * @constant
            */
           transport: "embedded";
-          /**
-           * Format: uri
-           * @description Endpoint URL for this transport binding.
-           */
-          endpoint?: string;
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
         });
@@ -6413,11 +6054,8 @@ export interface components {
       description: components["schemas"]["Description"];
       /** @description RFC 9535 JSONPath expressions identifying the nodes this policy applies to, relative to the embedding response root (e.g., `$.line_items[0]` in cart/checkout, `$.products[2]` in catalog). Each target covers the node it names and everything nested under it, so a target on a product also covers its variants. A singular query (RFC 9535 Section 2.3.5.1; name and index selectors only) names a single node; filters, wildcards, and slices match a set. When omitted, the policy applies to the entire response. When policies of the same `type` contest a node, the narrowest target wins and overrides the rest. See the Policies section for how specificity resolves. */
       applies_to?: string[];
-      /**
-       * Format: uri
-       * @description Optional link to the full policy document.
-       */
-      url?: string;
+      /** @description Optional link to the full policy document. */
+      url?: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -6537,11 +6175,8 @@ export interface components {
      * @description UCP-Agent metadata carried inside MCP tool arguments.
      */
     UcpAgent: {
-      /**
-       * Format: uri-reference
-       * @description Platform profile URI advertised to the business.
-       */
-      profile: string;
+      /** @description Platform profile URI advertised to the business. */
+      profile: components["schemas"]["HttpsUrl"];
     } & {
       [key: string]: unknown;
     };
@@ -6590,7 +6225,7 @@ export interface components {
       };
       /** @description Previous protocol versions this business supports, mapped to profile URIs. Businesses that support older protocol versions SHOULD advertise each version and link to its profile. Each URI points to a complete, self-contained profile for that version. When omitted, only `version` is supported. */
       supported_versions?: {
-        [key: string]: string;
+        [key: string]: components["schemas"]["HttpsUrl"];
       };
     } & {
       [key: string]: unknown;
@@ -6602,16 +6237,10 @@ export interface components {
     UcpEntity: {
       /** @description Entity version in YYYY-MM-DD format. */
       version: components["schemas"]["Version"];
-      /**
-       * Format: uri
-       * @description URL to human-readable specification document.
-       */
-      spec?: string;
-      /**
-       * Format: uri
-       * @description URL to the machine-readable definition for this entity.
-       */
-      schema?: string;
+      /** @description URL to human-readable specification document. */
+      spec?: components["schemas"]["HttpsUrl"];
+      /** @description URL to the machine-readable definition for this entity. */
+      schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
       /** @description Entity-specific configuration. Structure defined by each entity's schema. */
@@ -6782,11 +6411,8 @@ export interface components {
       title: string;
       /** @description Variant description in one or more formats. */
       description: components["schemas"]["Description"];
-      /**
-       * Format: uri
-       * @description Canonical variant page URL.
-       */
-      url?: string;
+      /** @description Canonical variant page URL. */
+      url?: components["schemas"]["HttpsUrl"];
       /** @description Variant categories with optional taxonomy identifiers. */
       categories?: components["schemas"]["Category"][];
       /** @description Current selling price. Price is the amount per one whole `quantity_unit.unit` (for example, per lb or per hour); when `quantity_unit` is absent, it is per `each`. Line total is `price × quantity × 10^-scale`, computed and rounded once by the Business; `totals` remain authoritative. */
@@ -6872,10 +6498,6 @@ export interface components {
     cart_id_path: string;
     /** @description The unique identifier of the order. */
     order_id_path: string;
-    /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-    authorization: string;
-    /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-    x_api_key: string;
     /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
     signature: string;
     /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -6890,14 +6512,16 @@ export interface components {
     user_agent: string;
     /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
     ucp_agent: string;
-    /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-    content_type: string;
-    /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-    accept: string;
     /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
     accept_language: string;
     /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
     accept_encoding: string;
+    /** @description RFC 9421 HTTP Message Signature. Required on all webhook deliveries. Format: `sig1=:<base64-signature>:`. */
+    webhook_signature: string;
+    /** @description RFC 9421 Signature-Input header. Required on all webhook deliveries. Format: `sig1=("@method" "@authority" "@path" ...);keyid="<key-id>"` (`created` is optional). */
+    webhook_signature_input: string;
+    /** @description Body digest per RFC 9530. Required on all webhook deliveries. Format: `sha-256=:<base64-digest>:`. */
+    webhook_content_digest: string;
     /** @description Webhook event occurrence unix timestamp (seconds since epoch). */
     webhook_timestamp: number;
     /** @description The unique identifier of a webhook event. */
@@ -7106,6 +6730,7 @@ export type FulfillmentSearchFilters =
 export type FulfillmentUpdateRequest =
   components["schemas"]["FulfillmentUpdateRequest"];
 export type Geo = components["schemas"]["Geo"];
+export type HttpsUrl = components["schemas"]["HttpsUrl"];
 export type Id = components["schemas"]["Id"];
 export type IdentityLinkingBusinessSchema =
   components["schemas"]["IdentityLinkingBusinessSchema"];
@@ -7330,8 +6955,6 @@ export type ParameterCheckoutSessionIdPath =
   components["parameters"]["checkout_session_id_path"];
 export type ParameterCartIdPath = components["parameters"]["cart_id_path"];
 export type ParameterOrderIdPath = components["parameters"]["order_id_path"];
-export type ParameterAuthorization = components["parameters"]["authorization"];
-export type ParameterXApiKey = components["parameters"]["x_api_key"];
 export type ParameterSignature = components["parameters"]["signature"];
 export type ParameterSignatureInput =
   components["parameters"]["signature_input"];
@@ -7341,12 +6964,16 @@ export type ParameterIdempotencyKey =
 export type ParameterRequestId = components["parameters"]["request_id"];
 export type ParameterUserAgent = components["parameters"]["user_agent"];
 export type ParameterUcpAgent = components["parameters"]["ucp_agent"];
-export type ParameterContentType = components["parameters"]["content_type"];
-export type ParameterAccept = components["parameters"]["accept"];
 export type ParameterAcceptLanguage =
   components["parameters"]["accept_language"];
 export type ParameterAcceptEncoding =
   components["parameters"]["accept_encoding"];
+export type ParameterWebhookSignature =
+  components["parameters"]["webhook_signature"];
+export type ParameterWebhookSignatureInput =
+  components["parameters"]["webhook_signature_input"];
+export type ParameterWebhookContentDigest =
+  components["parameters"]["webhook_content_digest"];
 export type ParameterWebhookTimestamp =
   components["parameters"]["webhook_timestamp"];
 export type ParameterWebhookId = components["parameters"]["webhook_id"];
@@ -7359,10 +6986,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7377,10 +7000,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7415,10 +7034,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7429,10 +7044,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7466,10 +7077,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7484,10 +7091,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7525,10 +7128,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7543,10 +7142,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7584,10 +7179,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7602,10 +7193,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7639,10 +7226,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7657,10 +7240,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7695,10 +7274,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7709,10 +7284,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7746,10 +7317,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7764,10 +7331,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7805,10 +7368,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7823,10 +7382,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7860,10 +7415,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7876,10 +7427,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7914,10 +7461,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7930,10 +7473,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -7968,10 +7507,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -7982,10 +7517,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8019,10 +7550,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8035,10 +7562,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8073,10 +7596,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8089,10 +7608,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8127,10 +7642,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8143,10 +7654,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8181,10 +7688,6 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description Should contain oauth token representing the following 2 schemes: 1. Platform self authenticating (client_credentials). 2. Platform authenticating on behalf of end user (authorization_code). */
-        Authorization?: components["parameters"]["authorization"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
         Signature?: components["parameters"]["signature"];
         /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
@@ -8199,10 +7702,6 @@ export interface operations {
         "User-Agent"?: components["parameters"]["user_agent"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Representation Metadata. Tells the receiver what the data in the message body actually is. */
-        "Content-Type"?: components["parameters"]["content_type"];
-        /** @description Content Negotiation. The client tells the server what data formats it is capable of understanding. */
-        Accept?: components["parameters"]["accept"];
         /** @description Localization. Tells the receiver the user's preferred natural languages, often with "weights" or priorities. */
         "Accept-Language"?: components["parameters"]["accept_language"];
         /** @description Compression. The client tells the server which content-codings it supports, usually for compression. */
@@ -8237,16 +7736,14 @@ export interface operations {
     parameters: {
       query?: never;
       header: {
-        /** @description RFC 9421 HTTP Message Signature. Required when using HTTP Message Signatures for authentication. Format: `sig1=:<base64-signature>:`. */
-        Signature?: components["parameters"]["signature"];
-        /** @description RFC 9421 Signature-Input header. Required when using HTTP Message Signatures for authentication. Format: `sig1=("@method" "@path" ...);created=<timestamp>;keyid="<key-id>"`. */
-        "Signature-Input"?: components["parameters"]["signature_input"];
-        /** @description Body digest per RFC 9530. Required for requests/responses with a body. Format: `sha-256=:<base64-digest>:`. */
-        "Content-Digest"?: components["parameters"]["content_digest"];
+        /** @description RFC 9421 HTTP Message Signature. Required on all webhook deliveries. Format: `sig1=:<base64-signature>:`. */
+        Signature: components["parameters"]["webhook_signature"];
+        /** @description RFC 9421 Signature-Input header. Required on all webhook deliveries. Format: `sig1=("@method" "@authority" "@path" ...);keyid="<key-id>"` (`created` is optional). */
+        "Signature-Input": components["parameters"]["webhook_signature_input"];
+        /** @description Body digest per RFC 9530. Required on all webhook deliveries. Format: `sha-256=:<base64-digest>:`. */
+        "Content-Digest": components["parameters"]["webhook_content_digest"];
         /** @description Identifies the UCP agent making the call. All requests MUST include the UCP-Agent header containing the signer's profile URI using RFC 8941 Dictionary syntax. The URL MUST point to /.well-known/ucp. Format: profile="https://example.com/.well-known/ucp". */
         "UCP-Agent": components["parameters"]["ucp_agent"];
-        /** @description Authenticates the platform with a reusable api key allocated to the platform by the business. */
-        "X-API-Key"?: components["parameters"]["x_api_key"];
         /** @description Webhook event occurrence unix timestamp (seconds since epoch). */
         "Webhook-Timestamp": components["parameters"]["webhook_timestamp"];
         /** @description The unique identifier of a webhook event. */
