@@ -68,7 +68,10 @@ export const openCheckout: Checkout = {
   status: "incomplete",
   currency: "USD",
   line_items: [],
-  totals: [{ type: "total", amount: 1500 }],
+  totals: [
+    { type: "subtotal", amount: 1500 },
+    { type: "total", amount: 1500 },
+  ],
   links: [],
   "com.example.ext": { loyalty_tier: "gold" },
 };
