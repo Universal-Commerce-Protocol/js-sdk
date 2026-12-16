@@ -127,7 +127,7 @@ if (!validateCheckout(rawPayload)) {
 const checkout = rawPayload as Checkout;
 ```
 
-The bundled `openapi.json` does not carry every rule in the source schemas: `ucp-schema generate-openapi` drops array `contains` constraints and strips a `pattern` that sits next to a `format` (see [ucp-schema#134](https://github.com/Universal-Commerce-Protocol/ucp-schema/issues/134) and [ucp-schema#111](https://github.com/Universal-Commerce-Protocol/ucp-schema/issues/111)). Ajv therefore accepts these payloads, which `ucp-schema validate` rejects:
+The bundled `openapi.json` does not carry every rule in the source schemas: `ucp-schema generate-openapi` drops `allOf`-wrapped `contains` constraints on array roots and strips `pattern` alongside temporal, UUID, and IP `format` keywords (see [ucp-schema#134](https://github.com/Universal-Commerce-Protocol/ucp-schema/issues/134) and [ucp-schema#111](https://github.com/Universal-Commerce-Protocol/ucp-schema/issues/111)). Ajv therefore accepts these payloads, which `ucp-schema validate` rejects:
 
 - `Totals`: the "exactly one `subtotal` and one `total`" rule (`contains` with `minContains`/`maxContains`) is absent, so `[]` or two `total` entries pass.
 - `Duration`: the pattern requiring every component to be greater than zero is absent, so `P0D` passes.
