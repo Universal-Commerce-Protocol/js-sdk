@@ -5529,7 +5529,7 @@ export interface components {
       version: components["schemas"]["Version"];
       /** @description URL to human-readable specification document. */
       spec?: components["schemas"]["HttpsUrl"];
-      /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+      /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
       schema?: components["schemas"]["HttpsUrl"];
       /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
       id?: string;
@@ -5541,7 +5541,7 @@ export interface components {
        * @description Transport protocol for this service binding.
        * @enum {string}
        */
-      transport: "rest" | "mcp" | "a2a" | "embedded";
+      transport: "rest" | "mcp" | "a2a" | "embedded" | "webmcp";
       /** @description Endpoint URL for this transport binding. */
       endpoint?: components["schemas"]["HttpsUrl"];
     } & {
@@ -5557,7 +5557,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5581,7 +5581,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5605,7 +5605,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5629,7 +5629,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5645,10 +5645,34 @@ export interface components {
           endpoint?: components["schemas"]["HttpsUrl"];
         } & {
           [key: string]: unknown;
+        })
+      | ({
+          /** @description Entity version in YYYY-MM-DD format. */
+          version: components["schemas"]["Version"];
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
+          /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+          id?: string;
+          /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+          config?: {
+            [key: string]: unknown;
+          };
+          /**
+           * @description Transport protocol for this service binding.
+           * @default webmcp
+           * @constant
+           */
+          transport: "webmcp";
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
+        } & {
+          [key: string]: unknown;
         });
     /**
      * ServicePlatformSchema
-     * @description Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`.
+     * @description Full service declaration for platform-level discovery. All transports require `version`, `spec`, and `transport`. REST, MCP, and embedded additionally require `schema`. WebMCP also requires `schema`, and has no `endpoint`: the page that registers the tools serves them.
      */
     ServicePlatformSchema:
       | ({
@@ -5656,7 +5680,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5680,7 +5704,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5704,7 +5728,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5728,7 +5752,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5742,6 +5766,30 @@ export interface components {
            * @constant
            */
           transport: "embedded";
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
+        } & {
+          [key: string]: unknown;
+        })
+      | ({
+          /** @description Entity version in YYYY-MM-DD format. */
+          version: components["schemas"]["Version"];
+          /** @description URL to human-readable specification document. */
+          spec: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema: components["schemas"]["HttpsUrl"];
+          /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+          id?: string;
+          /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+          config?: {
+            [key: string]: unknown;
+          };
+          /**
+           * @description Transport protocol for this service binding.
+           * @default webmcp
+           * @constant
+           */
+          transport: "webmcp";
           /** @description Endpoint URL for this transport binding. */
           endpoint?: components["schemas"]["HttpsUrl"];
         } & {
@@ -5757,7 +5805,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5781,7 +5829,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5805,7 +5853,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5829,7 +5877,7 @@ export interface components {
           version: components["schemas"]["Version"];
           /** @description URL to human-readable specification document. */
           spec?: components["schemas"]["HttpsUrl"];
-          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp` and `embedded`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, and `embedded`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
           schema?: components["schemas"]["HttpsUrl"];
           /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
           id?: string;
@@ -5841,6 +5889,30 @@ export interface components {
            * @constant
            */
           transport: "embedded";
+          /** @description Endpoint URL for this transport binding. */
+          endpoint?: components["schemas"]["HttpsUrl"];
+        } & {
+          [key: string]: unknown;
+        })
+      | ({
+          /** @description Entity version in YYYY-MM-DD format. */
+          version: components["schemas"]["Version"];
+          /** @description URL to human-readable specification document. */
+          spec?: components["schemas"]["HttpsUrl"];
+          /** @description URL to the machine-readable definition for this entity. For service bindings, this is a transport definition, not a JSON Schema: OpenAPI 3.x for `rest`, OpenRPC for `mcp`, `embedded`, and `webmcp`. For `rest` and `mcp`, its paths or methods resolve against `endpoint`. Required in platform profiles for `rest`, `mcp`, `embedded`, and `webmcp`; `a2a` uses the Agent Card at `endpoint` instead. Optional in business profiles and responses. */
+          schema?: components["schemas"]["HttpsUrl"];
+          /** @description Unique identifier for this entity instance. Used to disambiguate when multiple instances exist. */
+          id?: string;
+          /** @description Entity-specific configuration. Structure defined by each entity's schema. */
+          config?: {
+            [key: string]: unknown;
+          };
+          /**
+           * @description Transport protocol for this service binding.
+           * @default webmcp
+           * @constant
+           */
+          transport: "webmcp";
           /** @description Endpoint URL for this transport binding. */
           endpoint?: components["schemas"]["HttpsUrl"];
         } & {
