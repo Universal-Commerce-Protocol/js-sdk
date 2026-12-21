@@ -95,8 +95,9 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       const baseEnv = { ...process.env, TMPDIR: tmpEnvDir };
       delete baseEnv.UCP_SCHEMA_VERSION;
       delete baseEnv.UCP_SKIP_VERSION_CHECK;
-      const runCli = (args, extraEnv) =>
+      const runCli = (args, extraEnv, cwd) =>
         spawnSync(script, args, {
+          cwd,
           encoding: "utf8",
           env: { ...baseEnv, ...extraEnv },
         });
@@ -141,6 +142,21 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       assert.equal(loggedArgs.length, 7);
       assert.ok(loggedArgs[6].startsWith(`${tmpEnvDir}${path.sep}`));
       assert.equal(path.basename(loggedArgs[6]), "openapi.json");
+
+      // Relative --spec-dir and UCP_SCHEMA_BIN resolve against the caller's
+      // directory, not the repo root.
+      fs.rmSync(argvLog);
+      const relRes = runCli(
+        ["--spec-dir", "legacy-spec"],
+        { UCP_SCHEMA_BIN: "new-bin" },
+        sandbox
+      );
+      assert.notEqual(relRes.status, 0);
+      assert.match(relRes.stderr, /2026-04-08/);
+      assert.equal(
+        fs.readFileSync(argvLog, "utf8").split("\n")[2],
+        path.join(fs.realpathSync(sandbox), "legacy-spec/source/schemas")
+      );
 
       assert.notEqual(
         runCli(["--ref", "feature/bad", "--write-lock"], {
