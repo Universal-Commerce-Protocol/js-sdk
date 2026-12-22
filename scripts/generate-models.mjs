@@ -14,6 +14,7 @@
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,11 +41,35 @@ const tryRun = (cmd, argv) => {
 };
 const isValidRef = (channel, ref) => (channel === "draft" ? /^main$/ : RELEASE_REF_RE).test(ref);
 
-const origCwd = process.cwd();
-process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
+const require = createRequire(import.meta.url);
 
-let tmpRoot = null;
-try {
+export function resolvePackageBin(pkgName, binName = pkgName) {
+  let pkgPath;
+  try {
+    pkgPath = require.resolve(`${pkgName}/package.json`);
+  } catch {
+    die(`Local dependency '${pkgName}' is missing (run npm ci).`);
+  }
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+  const rel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.[binName];
+  ensure(
+    typeof rel === "string" && rel.length > 0,
+    `Could not resolve '${binName}' bin from '${pkgName}'.`
+  );
+  const binPath = path.resolve(path.dirname(pkgPath), rel);
+  ensure(
+    fs.existsSync(binPath),
+    `Missing '${binName}' bin at '${binPath}' (run npm ci).`
+  );
+  return binPath;
+}
+
+function main() {
+  const origCwd = process.cwd();
+  process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
+
+  let tmpRoot = null;
+  try {
   const bool = { type: "boolean" };
   const str = { type: "string" };
   const { values: args } = parseArgs({
@@ -71,9 +96,8 @@ try {
   ensure((!args["write-lock"] && skipVer) || SEMVER_RE.test(binVersion), `Invalid SemVer from '${bin} --version': '${binVersion}'.`);
   ensure(skipVer || !process.env.UCP_SCHEMA_VERSION || process.env.UCP_SCHEMA_VERSION === binVersion, `UCP_SCHEMA_VERSION != '${binVersion}'.`);
   ensure(tryRun(bin, ["generate-openapi", "--help"])?.includes("--vertical"), `'${bin}' lacks 'generate-openapi --vertical' (requires ucp-schema >= 2.1.0).`);
-  const openapiTs = path.resolve("node_modules/.bin/openapi-typescript");
-  const prettier = path.resolve("node_modules/.bin/prettier");
-  ensure(fs.existsSync(openapiTs) && fs.existsSync(prettier), "Local codegen binaries missing in node_modules/.bin (run npm ci).");
+  const openapiTs = resolvePackageBin("openapi-typescript");
+  const prettier = resolvePackageBin("prettier");
 
   let inputDir = args["spec-dir"] ? path.resolve(origCwd, args["spec-dir"]) : undefined;
   ensure(!inputDir || (fs.existsSync(inputDir) && fs.statSync(inputDir).isDirectory()), `--spec-dir '${args["spec-dir"]}' does not exist.`);
@@ -117,7 +141,8 @@ try {
   const tmpSpec = path.join(tmpRoot, "openapi.json");
   const tmpTypes = path.join(tmpRoot, "spec_generated.ts");
   run(bin, ["generate-openapi", "--schema-dir", schemaDir, "--vertical", vertical, "--output", tmpSpec], { stdio: "inherit" });
-  run(openapiTs, [
+  run(process.execPath, [
+    openapiTs,
     tmpSpec,
     "--default-non-nullable",
     "false",
@@ -132,14 +157,23 @@ try {
   fs.copyFileSync(tmpTypes, "src/spec_generated.ts");
   if (lockPayload) fs.writeFileSync("ucp-lock.json", lockPayload);
 
-  run(prettier, ["--write", "src/spec_generated.ts"], { stdio: "inherit" });
-} catch (err) {
-  if (err instanceof CliError || err?.code?.startsWith("ERR_PARSE_ARGS_")) {
-    console.error(`Error: ${err.message}`);
-    process.exitCode = 1;
-  } else {
-    throw err;
+  run(process.execPath, [prettier, "--write", "src/spec_generated.ts"], { stdio: "inherit" });
+  } catch (err) {
+    if (err instanceof CliError || err?.code?.startsWith("ERR_PARSE_ARGS_")) {
+      console.error(`Error: ${err.message}`);
+      process.exitCode = 1;
+    } else {
+      throw err;
+    }
+  } finally {
+    if (tmpRoot) fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
-} finally {
-  if (tmpRoot) fs.rmSync(tmpRoot, { recursive: true, force: true });
+}
+
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  fs.realpathSync(path.resolve(process.argv[1])) ===
+    fs.realpathSync(fileURLToPath(import.meta.url));
+if (isDirectRun) {
+  main();
 }
