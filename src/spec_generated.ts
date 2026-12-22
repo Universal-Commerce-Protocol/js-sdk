@@ -1296,7 +1296,7 @@ export interface components {
       ucp: components["schemas"]["ResponseCheckoutSchema"];
       /** @description Unique identifier of the checkout session. */
       id: string;
-      /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
+      /** @description List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
       line_items: components["schemas"]["LineItem"][];
       /** @description Buyer with consent tracking. */
       buyer?: components["schemas"]["Buyer"];
@@ -1367,9 +1367,9 @@ export interface components {
      */
     CheckoutCreateRequest:
       | ({
-          /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
-          line_items: components["schemas"]["LineItemCreateRequest"][];
-          /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
+          /** @description List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
+          line_items?: components["schemas"]["LineItemCreateRequest"][];
+          /** @description Cart ID for checkout initialization. Mutually exclusive with other checkout-state inputs on create (only request-scoped signals and attribution may accompany cart_id). Requires negotiated Cart support. */
           cart_id?: string;
           /** @description Buyer with consent tracking. */
           buyer?: components["schemas"]["BuyerCreateRequest"];
@@ -1385,20 +1385,12 @@ export interface components {
           [key: string]: unknown;
         })
       | ({
-          /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
-          line_items?: components["schemas"]["LineItemCreateRequest"][];
-          /** @description Cart ID for checkout initialization. The Business MUST reject requests using it without negotiated Cart support. Cart contents take precedence over overlapping checkout fields; line_items may be omitted or empty. */
-          cart_id: string;
-          /** @description Buyer with consent tracking. */
-          buyer?: components["schemas"]["BuyerCreateRequest"];
-          context?: components["schemas"]["Context"];
-          signals?: components["schemas"]["Signals"];
-          attribution?: components["schemas"]["Attribution"];
-          /** @description Payment details with available and selected payment terms. */
-          payment?: components["schemas"]["PaymentCreateRequest"];
-          discounts?: components["schemas"]["DiscountsObjectCreateRequest"];
-          /** @description Fulfillment details. */
-          fulfillment?: components["schemas"]["FulfillmentCreateRequest"];
+          cart_id?: unknown;
+        } & {
+          [key: string]: unknown;
+        })
+      | ({
+          line_items?: unknown;
         } & {
           [key: string]: unknown;
         });
@@ -1412,7 +1404,7 @@ export interface components {
      * @description Request payload to update an existing Checkout. Base checkout schema. Extensions compose onto this using allOf.
      */
     CheckoutUpdateRequest: {
-      /** @description List of line items being checked out. In create requests, the Platform MUST include line_items or cart_id and MAY include both. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
+      /** @description List of line items being checked out. In create requests, the Platform MUST provide exactly one of line_items or cart_id. The Platform MUST include line_items in update requests and omits it from complete requests. The Business MUST include line_items in checkout responses. */
       line_items: components["schemas"]["LineItemUpdateRequest"][];
       /** @description Buyer with consent tracking. */
       buyer?: components["schemas"]["BuyerUpdateRequest"];
@@ -2654,6 +2646,8 @@ export interface components {
       unit_price?: components["schemas"]["UnitPrice"];
       /** @description Variant availability for purchase. */
       availability?: components["schemas"]["Availability"];
+      /** @description Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`. */
+      condition?: string[];
       /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
       options?: components["schemas"]["SelectedOption"][];
       /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
@@ -2758,6 +2752,8 @@ export interface components {
       unit_price?: components["schemas"]["UnitPrice"];
       /** @description Variant availability for purchase. */
       availability?: components["schemas"]["Availability"];
+      /** @description Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`. */
+      condition?: string[];
       /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
       options?: components["schemas"]["SelectedOption"][];
       /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
@@ -2793,6 +2789,8 @@ export interface components {
     FulfillmentSearchFilters: {
       /** @description Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with. */
       categories?: string[];
+      /** @description Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match. */
+      condition?: string[];
       price?: components["schemas"]["PriceFilter"];
       /** @description Explicit destination where items are fulfilled. It may differ from the locality or Business Location supplied in `context` (e.g. a gift delivered directly to the recipient). The filter restricts results to what can be fulfilled there and seeds method `availability`. It supersedes `context` only for fulfillment destination and availability resolution. */
       fulfills_to?: components["schemas"]["FulfillmentDestinationFilter"];
@@ -3462,6 +3460,8 @@ export interface components {
       unit_price?: components["schemas"]["UnitPrice"];
       /** @description Variant availability for purchase. */
       availability?: components["schemas"]["Availability"];
+      /** @description Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`. */
+      condition?: string[];
       /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
       options?: components["schemas"]["SelectedOption"][];
       /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
@@ -5411,6 +5411,8 @@ export interface components {
     SearchFilters: {
       /** @description Filter by product categories (OR logic — matches products in any listed categories). Values match against the value field in product category entries. Valid values can be discovered from the categories field in search results, merchant documentation, or standard taxonomies that businesses may align with. */
       categories?: string[];
+      /** @description Filter by variant condition labels (OR logic). A variant matches if its `condition` contains at least one requested label. A variant with no stated condition does not match. */
+      condition?: string[];
       price?: components["schemas"]["PriceFilter"];
     } & {
       [key: string]: unknown;
@@ -6497,6 +6499,8 @@ export interface components {
       unit_price?: components["schemas"]["UnitPrice"];
       /** @description Variant availability for purchase. */
       availability?: components["schemas"]["Availability"];
+      /** @description Distinct condition labels for the item as sold, including whether it is offered for resale. Does not establish return eligibility. Well-known labels: `new` (unused), `used` (previously used), `refurbished` (restored to working order), `secondhand` (offered as a resale item; does not by itself assert prior use, wear, or refurbishment). Labels can describe complementary facts. Businesses SHOULD set `condition` explicitly on every physical-goods variant, including `["new"]`; it need not be supplied for non-physical goods. Omit when not stated. Platforms MUST NOT reject a variant because it has an unrecognized label or interpret that label as `new`. */
+      condition?: string[];
       /** @description Option values that define this variant (e.g., Color: Blue, Size: Large). */
       options?: components["schemas"]["SelectedOption"][];
       /** @description Variant media (images, videos, 3D models). First item is the featured media for listings. */
