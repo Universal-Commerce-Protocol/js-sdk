@@ -23,13 +23,23 @@ const { pathToFileURL } = require("node:url");
 const ROOT_DIR = path.resolve(__dirname, "..");
 const readText = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), "utf8");
 const readJson = (rel) => JSON.parse(readText(rel));
+const runNpm = (args, opts = {}) =>
+  process.env.npm_execpath
+    ? execFileSync(process.execPath, [process.env.npm_execpath, ...args], opts)
+    : execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", args, {
+        shell: process.platform === "win32",
+        ...opts,
+      });
 
 describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
   it("validates ucp-lock.json schema and Prettier formatting invariants", () => {
     const raw = readText("ucp-lock.json");
     const lock = JSON.parse(raw);
 
-    assert.equal(raw, `${JSON.stringify(lock, null, 2)}\n`);
+    assert.equal(
+      raw.replace(/\r\n/g, "\n"),
+      `${JSON.stringify(lock, null, 2)}\n`
+    );
     assert.ok(lock.channel === "draft" || lock.channel === "release");
     assert.match(
       lock.ucp_ref,
@@ -70,8 +80,16 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
   });
 
   it("enforces the flag-only generate_models.sh CLI contract", () => {
-    const script = path.join(ROOT_DIR, "generate_models.sh");
-    const help = execFileSync(script, ["--help"], { encoding: "utf8" });
+    const runGenerator = (args, opts) =>
+      process.platform === "win32"
+        ? execFileSync(
+            process.execPath,
+            [path.join(ROOT_DIR, "scripts/generate-models.mjs"), ...args],
+            opts
+          )
+        : execFileSync(path.join(ROOT_DIR, "generate_models.sh"), args, opts);
+
+    const help = runGenerator(["--help"], { encoding: "utf8" });
     assert.match(help, /--from-lock/);
     assert.match(help, /--ref <ref>/);
 
@@ -81,11 +99,29 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       ["--from-lock", "--write-lock"],
       ["--spec-dir", ROOT_DIR, "--write-lock"],
     ]) {
-      assert.throws(() => execFileSync(script, badArgs, { stdio: "pipe" }));
+      assert.throws(() => runGenerator(badArgs, { stdio: "pipe" }));
     }
   });
 
-  it("wires zero-copy OpenAPI --vertical codegen", () => {
+  it("resolves codegen JS CLI entrypoints cross-platform", async () => {
+    const { resolvePackageBin } = await import(
+      pathToFileURL(path.join(ROOT_DIR, "scripts/generate-models.mjs")).href
+    );
+    for (const pkgName of ["openapi-typescript", "prettier"]) {
+      const binPath = resolvePackageBin(pkgName);
+      assert.ok(fs.existsSync(binPath));
+      const version = execFileSync(process.execPath, [binPath, "--version"], {
+        encoding: "utf8",
+      }).trim();
+      assert.match(version, /\d+\.\d+\.\d+/);
+    }
+  });
+
+  it("wires zero-copy OpenAPI --vertical codegen", (t) => {
+    if (process.platform === "win32") {
+      t.skip("requires POSIX shell mock binaries");
+      return;
+    }
     const script = path.join(ROOT_DIR, "generate_models.sh");
     const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "ucp-test-"));
     try {
@@ -163,15 +199,17 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
   });
 
   it("packs dist/openapi.json and declarations, loads CJS/ESM entrypoints, and typechecks consumers", async () => {
-    execFileSync("npm", ["run", "build"], { cwd: ROOT_DIR, stdio: "inherit" });
+    runNpm(["run", "build"], { cwd: ROOT_DIR, stdio: "inherit" });
     const entries = [
       "dist/cjs/index.js",
       "dist/esm/index.js",
+      "dist/esm/package.json",
       "dist/index.d.ts",
       "dist/openapi.json",
       "dist/openapi.d.ts",
     ].map((rel) => path.join(ROOT_DIR, rel));
     for (const entry of entries) assert.ok(fs.existsSync(entry));
+    assert.deepEqual(readJson("dist/esm/package.json"), { type: "module" });
     assert.equal(readText("dist/openapi.json"), readText("src/openapi.json"));
     assert.equal(readText("dist/openapi.d.ts"), readText("src/openapi.d.ts"));
 
@@ -181,7 +219,7 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
     assert.deepEqual(Object.keys(esmSdk), []);
 
     const [packMeta] = JSON.parse(
-      execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
+      runNpm(["pack", "--dry-run", "--json", "--ignore-scripts"], {
         cwd: ROOT_DIR,
         encoding: "utf8",
       })
@@ -256,9 +294,11 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
         "consumer.cts",
         'import openapi = require("@ucp-js/sdk/openapi.json");\nimport type { Checkout } from "@ucp-js/sdk";\nexport const v: string = openapi.openapi;\nexport type C = Checkout;\n'
       );
-      execFileSync(`${ROOT_DIR}/node_modules/.bin/tsc`, [
+      const tscBin = require.resolve("typescript/bin/tsc");
+      execFileSync(process.execPath, [
+        tscBin,
         "-p",
-        `${consumerDir}/tsconfig.json`,
+        path.join(consumerDir, "tsconfig.json"),
       ]);
     } finally {
       fs.rmSync(consumerDir, { recursive: true, force: true });
