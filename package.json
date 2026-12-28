@@ -28,9 +28,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "rm -rf dist && npm run build:cjs && npm run build:esm && npm run build:types && cp src/openapi.json src/openapi.d.ts dist/",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && npm run build:cjs && npm run build:esm && npm run build:types && node -e \"const fs = require('node:fs'); fs.copyFileSync('src/openapi.json', 'dist/openapi.json'); fs.copyFileSync('src/openapi.d.ts', 'dist/openapi.d.ts')\"",
     "build:cjs": "tsc -p tsconfig.cjs.json",
-    "build:esm": "tsc -p tsconfig.esm.json && echo '{\"type\": \"module\"}' > dist/esm/package.json",
+    "build:esm": "tsc -p tsconfig.esm.json && node -e \"require('node:fs').writeFileSync('dist/esm/package.json', JSON.stringify({ type: 'module' }) + '\\n')\"",
     "build:types": "tsc -p tsconfig.types.json",
     "build:noEmit": "tsc --noEmit",
     "generate": "./generate_models.sh",
