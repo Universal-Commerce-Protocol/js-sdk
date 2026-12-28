@@ -14,6 +14,7 @@
 # limitations under the License.
 
 set -euo pipefail
-cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:$PATH"
-exec node scripts/generate-models.mjs "$@"
+# No cd here: generate-models.mjs resolves --spec-dir and UCP_SCHEMA_BIN
+# against the caller's directory before it switches to the repo root.
+exec node "$(dirname "$0")/scripts/generate-models.mjs" "$@"
