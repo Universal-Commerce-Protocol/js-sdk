@@ -245,7 +245,7 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
           'import type { Checkout, ErrorResponse, ProfileBusinessSchema, ValueConstraint, paths } from "@ucp-js/sdk";',
           "export const specVersion: string = openapi.openapi;",
           'export type CreatePost = paths["/checkout-sessions"]["post"];',
-          'export const chk: Checkout = { ucp: { version: "2026-08-25", payment_handlers: {} }, id: "c1", status: "incomplete", currency: "USD", line_items: [], totals: [], links: [], "com.example.ext": 1 };',
+          'export const chk: Checkout = { ucp: { version: "2026-08-25", payment_handlers: {} }, id: "c1", status: "incomplete", currency: "USD", line_items: [], totals: [{ type: "subtotal", amount: 0 }, { type: "total", amount: 0 }], links: [], "com.example.ext": 1 };',
           'export const err: ErrorResponse = { ucp: { version: "2026-08-25", status: "error" }, messages: [] };',
           'export const prof: ProfileBusinessSchema = { ucp: { version: "2026-08-25", services: {}, payment_handlers: {} } };',
           "// @ts-expect-error closed constraint rejects excess keys",
