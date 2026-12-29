@@ -131,9 +131,8 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       const baseEnv = { ...process.env, TMPDIR: tmpEnvDir };
       delete baseEnv.UCP_SCHEMA_VERSION;
       delete baseEnv.UCP_SKIP_VERSION_CHECK;
-      const runCli = (args, extraEnv, cwd) =>
+      const runCli = (args, extraEnv) =>
         spawnSync(script, args, {
-          cwd,
           encoding: "utf8",
           env: { ...baseEnv, ...extraEnv },
         });
@@ -180,19 +179,31 @@ describe("ucp-lock.json provenance and pure-TypeScript build contract", () => {
       assert.equal(path.basename(loggedArgs[6]), "openapi.json");
 
       // Relative --spec-dir and UCP_SCHEMA_BIN resolve against the caller's
-      // directory, not the repo root.
-      fs.rmSync(argvLog);
-      const relRes = runCli(
-        ["--spec-dir", "legacy-spec"],
-        { UCP_SCHEMA_BIN: "new-bin" },
-        sandbox
-      );
-      assert.notEqual(relRes.status, 0);
-      assert.match(relRes.stderr, /2026-04-08/);
-      assert.equal(
-        fs.readFileSync(argvLog, "utf8").split("\n")[2],
-        path.join(fs.realpathSync(sandbox), "legacy-spec/source/schemas")
-      );
+      // directory, not the repo root, however the script itself is reached.
+      const cwd = fs.realpathSync(sandbox);
+      fs.symlinkSync(ROOT_DIR, path.join(cwd, "-sdk"));
+      for (const cmd of [
+        [script],
+        [path.relative(cwd, script)],
+        ["bash", "--", "-sdk/generate_models.sh"],
+      ]) {
+        fs.rmSync(argvLog);
+        const relRes = spawnSync(
+          cmd[0],
+          [...cmd.slice(1), "--spec-dir", "legacy-spec"],
+          {
+            cwd,
+            encoding: "utf8",
+            env: { ...baseEnv, UCP_SCHEMA_BIN: "new-bin" },
+          }
+        );
+        assert.notEqual(relRes.status, 0);
+        assert.match(relRes.stderr, /2026-04-08/, cmd.join(" "));
+        assert.equal(
+          fs.readFileSync(argvLog, "utf8").split("\n")[2],
+          path.join(cwd, "legacy-spec/source/schemas")
+        );
+      }
 
       assert.notEqual(
         runCli(["--ref", "feature/bad", "--write-lock"], {
