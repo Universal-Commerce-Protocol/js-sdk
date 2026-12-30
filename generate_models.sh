@@ -17,4 +17,4 @@ set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 # No cd here: generate-models.mjs resolves --spec-dir and UCP_SCHEMA_BIN
 # against the caller's directory before it switches to the repo root.
-exec node "$(dirname "$0")/scripts/generate-models.mjs" "$@"
+exec node -- "$(dirname -- "$0")/scripts/generate-models.mjs" "$@"
